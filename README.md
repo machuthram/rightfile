@@ -41,13 +41,15 @@ project before you install it, and install only apps you trust.
 
 RightFile itself is provided "as is", without warranty of any kind (see the [license](LICENSE)).
 
+Full text: [Terms of use](https://machuthram.github.io/rightfile/terms.html).
+
 ## Privacy
 
 RightFile collects nothing: no account, no cookies, no analytics, no tracking. Your browser talks to GitHub directly and
 the site is hosted on GitHub Pages, so GitHub sees those requests and your IP address, as with any visit to GitHub. Your
 device choice and GitHub's recent answers are saved only in your browser (answers are reused for 10 minutes).
 
-Full text: [Privacy and terms](https://machuthram.github.io/rightfile/privacy.html).
+Full text: [Privacy policy](https://machuthram.github.io/rightfile/privacy.html).
 
 ## Limits
 
