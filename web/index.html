@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com; img-src 'self' https://avatars.githubusercontent.com data:; script-src 'self'; style-src 'self'; base-uri 'none'">
+<title>RightFile · the right download for your device</title>
+<meta name="description" content="Find open-source apps on GitHub and get the download that fits your device. No account, no tracking.">
+<meta name="theme-color" content="#0b6bcb">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/"><img src="icons/icon.svg" alt="" width="28" height="28">RightFile</a>
+  <button id="device" class="device" type="button" aria-haspopup="dialog" aria-label="Your device">Checking your device…</button>
+</header>
+<main id="main"><noscript><p class="problem">RightFile needs JavaScript to talk to GitHub.</p></noscript></main>
+<footer>
+  <p>Open source · Not affiliated with GitHub · Your device talks to GitHub directly; RightFile collects nothing.</p>
+  <p><a href="https://github.com/machuthram/rightfile" target="_blank" rel="noopener">Source code</a></p>
+</footer>
+<dialog id="device-dialog" aria-labelledby="device-title">
+  <form method="dialog">
+    <h2 id="device-title">Your device</h2>
+    <p class="guess"></p>
+    <label>System <select name="os"></select></label>
+    <label>Chip <select name="chip"></select></label>
+    <div class="buttons">
+      <button value="auto">Detect again</button>
+      <button value="cancel">Cancel</button>
+      <button value="save" class="primary">Use this</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>
