@@ -19,7 +19,8 @@ const h = (tag, props = {}, ...kids) => {
 };
 const https = u => (/^https:\/\//i.test(u || '') ? u : null);
 const size = b => (b >= 1e9 ? `${(b / 1e9).toFixed(1)}\u00a0GB` : b >= 1e6 ? `${Math.round(b / 1e6)}\u00a0MB` : `${Math.max(1, Math.round(b / 1e3))}\u00a0KB`);
-const avatar = (u, px) => https(u) && `${u}${u.includes('?') ? '&' : '?'}s=${px * 2}`;
+const ME = /\/u\/71177656\?/; // RightFile's owner asked not to show their GitHub photo anywhere: the app icon stands in
+const avatar = (u, px) => (ME.test(u) ? 'icons/icon.svg' : https(u) && `${u}${u.includes('?') ? '&' : '?'}s=${px * 2}`);
 const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format;
 const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
 const ago = s => {
