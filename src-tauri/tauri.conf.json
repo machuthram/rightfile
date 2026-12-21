@@ -20,7 +20,7 @@
     "category": "Utility",
     "shortDescription": "The right download for your device",
     "longDescription": "Find open-source apps on GitHub and get the download that fits your device.",
-    "homepage": "https://machuthram.github.io/rightfile/",
+    "homepage": "https://rightfile.achuth.co.in/",
     "license": "MIT",
     "copyright": "Copyright (c) 2026 the RightFile contributors",
     "macOS": { "signingIdentity": "-" }

@@ -17,7 +17,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           NOTES: |
             RightFile as an app for Windows, Mac, Linux and Android. RightFile picks the right file for your device:
-            https://machuthram.github.io/rightfile/#/app
+            https://rightfile.achuth.co.in/#/app
 
             - Windows: if SmartScreen warns, choose "More info" → "Run anyway".
             - Mac: one app for Apple and Intel chips. If macOS blocks it: System Settings → Privacy & Security → Open Anyway.

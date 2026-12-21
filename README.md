@@ -3,9 +3,9 @@
 Every open-source app on GitHub, with the right file for your device: Windows, Mac, Linux, Android or iPhone.
 No account, no server, no tracking.
 
-**Open it: https://machuthram.github.io/rightfile/**
+**Open it: https://rightfile.achuth.co.in/**
 
-[![RightFile's home page: a search box, today's featured app with its download's file name taken apart, and shelves of apps](docs/home.webp)](https://machuthram.github.io/rightfile/)
+[![RightFile's home page: a search box, today's featured app with its download's file name taken apart, and shelves of apps](docs/home.webp)](https://rightfile.achuth.co.in/)
 
 GitHub releases are full of files like `Notes-3.2.0-macos-arm64.dmg`, `notes_3.2.0_aarch64.AppImage` and
 `Notes-3.2.0-windows-x64-setup.exe`. RightFile reads those names, picks the one made for your system and chip, and shows
@@ -37,10 +37,10 @@ If RightFile got you the right file, please star this repo. Stars are how other 
 
 Add this badge to your project's README. It opens your project on RightFile with the right file for each visitor:
 
-[![Get it on RightFile](https://machuthram.github.io/rightfile/badge.svg)](https://machuthram.github.io/rightfile/#/app)
+[![Get it on RightFile](https://rightfile.achuth.co.in/badge.svg)](https://rightfile.achuth.co.in/#/app)
 
 ```md
-[![Get it on RightFile](https://machuthram.github.io/rightfile/badge.svg)](https://machuthram.github.io/rightfile/#/OWNER/REPO)
+[![Get it on RightFile](https://rightfile.achuth.co.in/badge.svg)](https://rightfile.achuth.co.in/#/OWNER/REPO)
 ```
 
 Replace `OWNER/REPO` with your project. Every app page on RightFile has this snippet ready to copy, under
@@ -49,7 +49,7 @@ Replace `OWNER/REPO` with your project. Every app page on RightFile has this sni
 ## Apps
 
 The website is all you need, but RightFile also comes as an app for Windows, Mac, Linux and Android:
-[get the right one for your device](https://machuthram.github.io/rightfile/#/app) or choose from the
+[get the right one for your device](https://rightfile.achuth.co.in/#/app) or choose from the
 [latest release](https://github.com/machuthram/rightfile/releases/latest). On iPhone and iPad, use the website (Share → Add to Home Screen).
 
 The apps show the same pages, and links to other sites open in your browser. They aren't signed with a paid
@@ -90,7 +90,7 @@ project before you install it, and install only apps you trust.
 
 RightFile itself is provided "as is", without warranty of any kind (see the [license](LICENSE)).
 
-Full text: [Terms of use](https://machuthram.github.io/rightfile/terms.html).
+Full text: [Terms of use](https://rightfile.achuth.co.in/terms.html).
 
 ## Privacy
 
@@ -99,7 +99,7 @@ the site is hosted on GitHub Pages, so GitHub sees those requests and your IP ad
 pages show pictures from each project's README, which load from GitHub's image servers. Your device choice, the shelf
 filter and GitHub's recent answers are saved only in your browser (answers are reused for 10 minutes).
 
-Full text: [Privacy policy](https://machuthram.github.io/rightfile/privacy.html).
+Full text: [Privacy policy](https://rightfile.achuth.co.in/privacy.html).
 
 ## Limits
 

@@ -19,7 +19,7 @@ export const fitsOf = (releases, homepage) =>
 export const fitOn = (app, dev) => WORD[app?.fits?.[DEVICES.indexOf(`${dev.os}/${dev.arch}`)]] || null;
 export const systemsOf = app => [...new Set(DEVICES.filter((d, i) => app?.fits?.[i] === 'y').map(d => d.split('/')[0]))];
 
-export const SITE = 'https://machuthram.github.io/rightfile/'; // the desktop and Android apps read the published catalog
+export const SITE = 'https://rightfile.achuth.co.in/'; // the desktop and Android apps read the published catalog
 let loading;
 export const loadCatalog = () => loading ??= fetch('catalog.json').then(r => r.ok ? r.json() : Promise.reject(new Error(r.status)))
   .catch(() => fetch(`${SITE}catalog.json`).then(r => r.ok ? r.json() : null)).catch(() => null);
