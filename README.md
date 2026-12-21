@@ -3,6 +3,8 @@
 Find open-source apps on GitHub and get the download that fits your device: Windows, Mac, Linux, Android or iPhone.
 No account, no server, no tracking.
 
+> RightFile is only a platform for finding apps: it doesn't make, host or check them. See the [disclaimer](#disclaimer).
+
 **Open it:** https://machuthram.github.io/rightfile/
 
 ## What it does
@@ -27,10 +29,25 @@ No account, no server, no tracking.
 4. **The release.** The newest finished release that has a file for you. A pre-release only when nothing else fits.
    App Store, TestFlight, Google Play and F-Droid links in the project's homepage or release notes count too.
 
+## Disclaimer
+
+RightFile is only a platform for finding apps. It doesn't make, host, review or vouch for any of them: every app comes
+from its own developers through GitHub, and they alone are responsible for it. Its verdicts only say whether a file is
+built for your device, judged from the file's name; they aren't a recommendation.
+
+You download and install apps at your own risk. RightFile's developers aren't responsible for any harm, loss or damage
+caused by apps found or downloaded through RightFile, such as malware, lost data or a device that stops working. Check a
+project before you install it, and install only apps you trust.
+
+RightFile itself is provided "as is", without warranty of any kind (see the [license](LICENSE)).
+
 ## Privacy
 
-RightFile is a static website. Your browser talks to `api.github.com` directly: there's no RightFile server, no cookies
-and no analytics. GitHub's answers are kept on your device for 10 minutes.
+RightFile collects nothing: no account, no cookies, no analytics, no tracking. Your browser talks to GitHub directly and
+the site is hosted on GitHub Pages, so GitHub sees those requests and your IP address, as with any visit to GitHub. Your
+device choice and GitHub's recent answers are saved only in your browser (answers are reused for 10 minutes).
+
+Full text: [Privacy and terms](https://machuthram.github.io/rightfile/privacy.html).
 
 ## Limits
 
