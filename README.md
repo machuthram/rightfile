@@ -5,15 +5,15 @@ No account, no server, no tracking.
 
 **Open it: https://rightfile.achuth.co.in/**
 
-[![RightFile's home page: a search box, today's featured app with its download's file name taken apart, and shelves of apps](docs/home.webp)](https://rightfile.achuth.co.in/)
+[![RightFile's Discover page: a sidebar of categories, featured apps with screenshots, and a ranked list of top apps for a Mac, each with a Get button](docs/home.webp)](https://rightfile.achuth.co.in/)
 
 GitHub releases are full of files like `Notes-3.2.0-macos-arm64.dmg`, `notes_3.2.0_aarch64.AppImage` and
 `Notes-3.2.0-windows-x64-setup.exe`. RightFile reads those names, picks the one made for your system and chip, and shows
 you why: it takes the file name apart and marks the parts that match your device.
 
 <p>
-  <img src="docs/app.webp" alt="An app page on Windows: the verdict, the download button and the file name taken apart" width="73%">
-  <img src="docs/phone.webp" alt="An app page on an Android phone" width="22%">
+  <img src="docs/app.webp" alt="An app page on Windows: the app's icon, a Download button, a strip of facts and screenshots" width="73%">
+  <img src="docs/phone.webp" alt="An app page on an Android phone, with the Download button and a tab bar at the bottom" width="22%">
 </p>
 
 If RightFile got you the right file, please star this repo. Stars are how other people find it.
@@ -128,13 +128,13 @@ npm install
 npm test                           # file rules and device detection
 npm run dev                        # then open http://localhost:5173
 npm run typecheck && npm run build # the site, built into dist/
-GITHUB_TOKEN=… node scripts/catalog.mjs public/catalog.json   # optional: build the shelves (about 400 GitHub requests)
+GITHUB_TOKEN=… node scripts/catalog.mjs public/catalog.json   # optional: build the shelves and app icons (about 600 GitHub requests)
 ```
 
 Some components come from other open-source libraries through the shadcn registry (see `components.json` and
-[THIRD_PARTY.md](THIRD_PARTY.md)): beUI's tabs, Bencho's search, affectUI's empty state, BoardUI's skeletons, Arc's copy
-button, Evil Charts' area chart, the Libraries.dev thinking orb and a transitions.dev modal motion. Fonts are Geist,
-served with the site.
+[THIRD_PARTY.md](THIRD_PARTY.md)): beUI's segmented control, affectUI's empty state, BoardUI's skeletons, Arc's copy
+button, Evil Charts' area chart, the Libraries.dev thinking orb and a transitions.dev modal motion. Text uses each
+device's own system font.
 
 Every push to `main` runs the tests and publishes the built site to GitHub Pages, with a fresh `catalog.json`. The same
 job runs every morning to rebuild the shelves. GitHub pauses scheduled jobs in a repository with no commits for 60 days;

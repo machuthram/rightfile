@@ -1,57 +1,77 @@
 @import "tailwindcss";
-@import "@fontsource-variable/geist";
-@import "@fontsource-variable/geist-mono";
 
 @custom-variant dark (&:is(.dark *));
 
-/* RightFile on a Linear-style dark canvas (inspired by awesome-design-md/linear.app, no brand assets):
-   a ladder of near-black surfaces with hairlines, one lavender accent for actions and focus,
-   and green only for "matches your device". Dark only. */
+/* RightFile as a store: the device's own system font, light or dark as the device is set, quiet grey surfaces,
+   the RightFile icon's blue for actions, and green only for "matches your device". */
 :root {
-  color-scheme: dark;
-  --canvas: #08090a;
-  --surface-1: #0f1011;
-  --surface-2: #141516;
-  --surface-3: #1b1c1e;
-  --hairline: #23252a;
-  --hairline-strong: #34343a;
-  --ink: #f7f8f8;
-  --ink-muted: #d0d6e0;
-  --ink-subtle: #8a8f98;
-  --lavender: #5e6ad2;
-  --lavender-hover: #4f5bc4; /* darker, not lighter: white text keeps 5.8:1 */
-  --lavender-text: #9ba3f2;
-  --match: #4cc26b;
-
+  color-scheme: light;
+  --canvas: #ffffff;
+  --surface-1: #f5f6f8;
+  --surface-2: #eceef2;
+  --surface-3: #e1e4ea;
+  --hairline: #e3e5ea;
+  --hairline-strong: #d0d4dc;
+  --ink: #111318;
+  --ink-muted: #3b404b;
+  --ink-subtle: #646a76;
+  --brand: #2532c8;
+  --brand-hover: #1c27a8;
+  --brand-text: #2532c8;
+  --brand-soft: rgb(37 50 200 / 0.09);
+  --match: #18794e;
+  --tile-ring: rgb(0 0 0 / 0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --canvas: #0f1013;
+    --surface-1: #17181c;
+    --surface-2: #1f2126;
+    --surface-3: #2a2c32;
+    --hairline: #26282e;
+    --hairline-strong: #3a3d45;
+    --ink: #f3f4f6;
+    --ink-muted: #c6cad2;
+    --ink-subtle: #8d929c;
+    --brand: #4655e6;
+    --brand-hover: #3a48d0;
+    --brand-text: #a3acff;
+    --brand-soft: rgb(120 135 255 / 0.16);
+    --match: #4cc26b;
+    --tile-ring: rgb(255 255 255 / 0.1);
+  }
+}
+:root {
   --background: var(--canvas);
   --foreground: var(--ink);
   --card: var(--surface-1);
   --card-foreground: var(--ink);
-  --popover: var(--surface-2);
+  --popover: var(--canvas);
   --popover-foreground: var(--ink);
-  --primary: var(--lavender);
+  --primary: var(--brand);
   --primary-foreground: #ffffff;
   --secondary: var(--surface-2);
   --secondary-foreground: var(--ink);
   --muted: var(--surface-2);
   --muted-foreground: var(--ink-subtle);
-  --accent: var(--surface-3);
+  --accent: var(--surface-2);
   --accent-foreground: var(--ink);
-  --destructive: #eb5757;
+  --destructive: #d93636;
   --border: var(--hairline);
   --input: var(--hairline-strong);
-  --ring: var(--lavender);
-  --radius: 0.5rem;
+  --ring: var(--brand);
+  --radius: 0.625rem;
   /* the component libraries' own colour names, pointed at RightFile's */
   --aui-ink: var(--ink);
   --aui-muted: var(--ink-subtle);
-  --aui-surface: var(--surface-2);
+  --aui-surface: var(--surface-1);
   --aui-border: var(--hairline);
 }
 
 @theme inline {
-  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -79,9 +99,10 @@
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
   --color-ink-subtle: var(--ink-subtle);
-  --color-lavender: var(--lavender);
-  --color-lavender-hover: var(--lavender-hover);
-  --color-lavender-text: var(--lavender-text);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-text: var(--brand-text);
+  --color-brand-soft: var(--brand-soft);
   --color-match: var(--match);
   --radius-sm: calc(var(--radius) - 2px);
   --radius-md: var(--radius);
@@ -89,22 +110,27 @@
   --radius-xl: calc(var(--radius) + 8px);
 }
 
-html.dark { --bencho-font-ui: var(--font-sans); } /* Bencho's Seek in RightFile's type */
-
 @layer components {
   .btn-primary, .btn-secondary, .btn-ghost {
-    @apply inline-flex h-9 items-center gap-2 rounded-lg px-3.5 text-sm font-medium whitespace-nowrap transition-colors select-none disabled:opacity-50;
+    @apply inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-colors select-none disabled:opacity-50;
   }
-  .btn-primary { @apply bg-lavender text-white hover:bg-lavender-hover; }
-  .btn-secondary { @apply border border-hairline-strong bg-surface-1 text-ink hover:bg-surface-2; }
+  .btn-primary { @apply bg-brand text-white hover:bg-brand-hover; }
+  .btn-secondary { @apply bg-surface-2 text-ink hover:bg-surface-3; }
   .btn-ghost { @apply text-ink-muted hover:bg-surface-2 hover:text-ink; }
+  /* the store's "Get" pill */
+  .get { @apply inline-flex h-7 min-w-[4.25rem] shrink-0 items-center justify-center rounded-full bg-brand-soft px-3.5 text-[13px] font-bold text-brand-text; }
+  .get-quiet { @apply bg-surface-2 text-ink-muted; }
   .field { @apply flex flex-col gap-1.5 text-sm font-medium text-ink-muted; }
   .field select {
-    @apply h-11 rounded-lg border border-hairline-strong bg-surface-1 px-3 text-[15px] font-normal text-ink;
+    @apply h-11 rounded-lg border border-hairline-strong bg-canvas px-3 text-[15px] font-normal text-ink;
   }
   .check { @apply inline-flex cursor-pointer items-center gap-2.5 text-sm text-ink-muted; }
-  .check input { @apply size-4 cursor-pointer accent-lavender; }
-  .skip { @apply fixed left-3 top-3 z-50 -translate-y-20 rounded-lg bg-lavender px-3 py-2 text-sm font-medium text-white focus:translate-y-0; }
+  .check input { @apply size-4 cursor-pointer accent-brand; }
+  .skip { @apply fixed left-3 top-3 z-50 -translate-y-20 rounded-lg bg-brand px-3 py-2 text-sm font-medium text-white focus:translate-y-0; }
+  .search-field { @apply h-9 w-full rounded-lg border border-transparent bg-surface-2 pl-9 pr-3 text-[15px] text-ink placeholder:text-ink-subtle focus:border-brand focus:bg-canvas focus:outline-none; }
+  .rail { @apply flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth; scrollbar-width: none; }
+  .rail::-webkit-scrollbar { display: none; }
+  .rail > * { @apply snap-start; }
 }
 
 /* Device dialog: transitions.dev "Modal open / close" (free licence, transitions.dev), on the dialog's panel */
@@ -139,16 +165,13 @@ html.dark { --bencho-font-ui: var(--font-sans); } /* Bencho's Seek in RightFile'
 }
 @keyframes part-in { from { opacity: 0; translate: 0 4px; } }
 
-/* beUI tabs as the shelves bar: no scrollbar of its own (the nav scrolls) */
-.shelf-tabs { scrollbar-width: none; }
-.shelf-tabs::-webkit-scrollbar { display: none; }
 
 @layer base {
   * { @apply border-border; }
   html { -webkit-text-size-adjust: 100%; }
-  body { @apply bg-background text-foreground font-sans antialiased; font-feature-settings: "cv11", "ss01"; letter-spacing: -0.005em; }
-  :focus-visible { outline: 2px solid color-mix(in oklab, var(--lavender) 80%, transparent); outline-offset: 2px; }
-  ::selection { background: color-mix(in oklab, var(--lavender) 45%, transparent); }
+  body { @apply bg-background text-foreground font-sans antialiased; }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  ::selection { background: color-mix(in oklab, var(--brand) 30%, transparent); }
 }
 
 
@@ -230,14 +253,4 @@ html.dark { --bencho-font-ui: var(--font-sans); } /* Bencho's Seek in RightFile'
   .bui-skeleton {
     animation: bui-skeleton-pulse 2s ease-in-out infinite;
   }
-}
-
-
-/* Bencho's Seek in the header: a 48px slot; the frame hangs off its right edge and grows left over the empty bar.
-   Only the object itself takes clicks, so the frame's empty corners never cover the buttons beside it. */
-.seek-slot { position: relative; width: 48px; height: 48px; flex: none; }
-.seek-slot .sek { position: absolute; right: -13px; top: 50%; translate: 0 -50%; place-items: center end; padding-right: 13px; pointer-events: none; }
-.seek-slot .sek-skin { pointer-events: auto; background-color: var(--surface-1); }
-@media (max-width: 640px) {
-  header:has(.sek[data-open="true"]) .brand-name { opacity: 0; }
 }

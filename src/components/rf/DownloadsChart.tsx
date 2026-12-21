@@ -2,7 +2,7 @@
 import { EvilAreaChart } from '@/components/evilcharts/charts/recharts-area-chart';
 import { compact } from '@/lib/format';
 
-const config = { downloads: { label: 'Downloads', colors: { dark: ['#5e6ad2'] } } };
+const config = { downloads: { label: 'Downloads', colors: { light: ['var(--brand-text)'] } /* follows light and dark */ } };
 
 export default function DownloadsChart({ data }: { data: { version: string; downloads: number }[] }) {
   return (

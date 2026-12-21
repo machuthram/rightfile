@@ -1,12 +1,14 @@
-// One project: the verdict, the download and what it is.
-import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
-import { AlertTriangle, ArrowLeft, Check, Clock, Code2, Download, ExternalLink, GitFork, Scale, Star, X } from 'lucide-react';
+// One app's page, laid out like a store listing: icon and download, facts, screenshots, what's new, the right file, details.
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
+import { AlertTriangle, ArrowLeft, Check, Code2, Download, ExternalLink, X } from 'lucide-react';
 import { ThinkingOrb } from 'thinking-orbs';
 import { check, OS_NAMES } from '@/lib/match.js';
 import { gh } from '@/lib/github.js';
 import { SITE } from '@/lib/catalog.js';
-import { MINE, ago, avatar, fullDate, https, pageOf, size, noPhoto } from '@/lib/format';
-import { known, useDevice, whenCatalog, type App } from '@/state';
+import { MINE, ago, compact, fullDate, https, pageOf, size } from '@/lib/format';
+import { known, useCatalog, useDevice, whenCatalog, type App } from '@/state';
+import { AppIcon } from '@/components/rf/AppIcon';
+import { RailButtons, Section } from '@/components/rf/AppRow';
 import { Decoder } from '@/components/rf/Decoder';
 import { Problem } from '@/components/rf/Problem';
 import { CopyButton } from '@/components/arc/copy-button/copy-button';
@@ -38,7 +40,7 @@ const GROUPS: [string | null, string][] = [...Object.entries(OS_NAMES as Record<
 const STORES = /^https:\/\/(github\.com|apps\.apple\.com|play\.google\.com|f-droid\.org|testflight\.apple\.com)\b/;
 
 const External = ({ href, children, className }: { href?: string; children: ReactNode; className?: string }) =>
-  <a href={https(href)} target="_blank" rel="noopener" className={cn('inline-flex items-center gap-1 text-lavender-text hover:underline', className)}>{children}<ExternalLink className="size-3.5" /></a>;
+  <a href={https(href)} target="_blank" rel="noopener" className={cn('inline-flex items-center gap-1 text-brand-text hover:underline', className)}>{children}<ExternalLink className="size-3.5" /></a>;
 
 function FileLink({ f }: { f: File }) {
   return (
@@ -65,7 +67,7 @@ function Notes({ lines }: { lines: NonNullable<Release['notes']> }) { // release
 function Badge({ full }: { full: string }) {
   const code = `[![Get it on RightFile](${SITE}badge.svg)](${SITE}${pageOf(full)})`;
   return (
-    <details className="group rounded-xl border border-hairline bg-surface-1">
+    <details className="group rounded-xl bg-surface-1">
       <summary className="cursor-pointer list-none rounded-xl px-4 py-3 text-sm font-medium marker:hidden hover:bg-surface-2">Is this your project? Add a download badge</summary>
       <div className="flex flex-col gap-3 border-t border-hairline p-4 text-sm text-ink-muted">
         <p>Put this in your README. The badge opens this page, which gives each visitor the file for their own device.</p>
@@ -75,10 +77,6 @@ function Badge({ full }: { full: string }) {
       </div>
     </details>
   );
-}
-
-function Section({ title, id, children }: { title: string; id: string; children: ReactNode }) {
-  return <section aria-labelledby={id} className="flex flex-col gap-4"><h2 id={id} className="text-lg font-semibold tracking-[-0.02em]">{title}</h2>{children}</section>;
 }
 
 /** The orb only shows when checking takes a moment: a flash of it reads as a glitch. */
@@ -93,11 +91,44 @@ function Checking() {
   );
 }
 
+const KIND: Record<string, string> = { exe: 'Installer', msi: 'Installer', msix: 'App package', pkg: 'Installer', dmg: 'Disk image', appimage: 'AppImage',
+  deb: 'Debian package', rpm: 'RPM package', apk: 'Android app', archive: 'Archive' };
+
+function Stat({ label, value, note }: { label: string; value: ReactNode; note?: ReactNode }) {
+  return (
+    <div className="flex min-w-[7.5rem] shrink-0 flex-col items-center gap-0.5 px-4 text-center [&+&]:border-l [&+&]:border-hairline">
+      <dt className="text-[11px] font-medium text-ink-subtle">{label}</dt>
+      <dd className="max-w-[9rem] truncate text-[17px] font-bold leading-6" translate="no">{value}</dd>
+      {note && <dd className="max-w-[9rem] truncate text-[11px] text-ink-subtle">{note}</dd>}
+    </div>
+  );
+}
+
+/** Release notes cut to a few lines, with "More" when they run long. */
+function WhatsNew({ release }: { release: Release }) {
+  const [open, setOpen] = useState(false);
+  const long = release.notes!.length > 8;
+  return (
+    <>
+      <p className="mb-2 flex justify-between gap-4 text-sm text-ink-subtle">
+        <span translate="no">Version {release.tag.replace(/^v(?=\d)/, '')}</span>
+        {release.published && <time dateTime={release.published} title={fullDate(release.published)}>{ago(release.published)}</time>}
+      </p>
+      <div className={cn('relative', long && !open && 'max-h-44 overflow-hidden [mask-image:linear-gradient(to_bottom,black_60%,transparent)]')}>
+        <Notes lines={release.notes!} />
+      </div>
+      {long && <button type="button" className="mt-1 text-sm font-medium text-brand-text hover:underline" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Less' : 'More'}</button>}
+    </>
+  );
+}
+
 export function Project({ full, back }: { full: string; back: string }) {
   const { device, noun } = useDevice();
+  const cat = useCatalog();
   const [data, setData] = useState<{ meta: App; releases: Release[] } | Error | null>(null);
   const [shots, setShots] = useState<{ src: string; alt: string }[]>([]);
   const [attempt, setAttempt] = useState(0);
+  const rail = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
     let live = true;
@@ -120,115 +151,130 @@ export function Project({ full, back }: { full: string; back: string }) {
 
   useEffect(() => { if (data && !(data instanceof Error)) document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true }); }, [data]);
 
-  const BackLink = <a href={back} className="inline-flex items-center gap-1 rounded-md text-sm text-ink-subtle hover:text-ink"><ArrowLeft className="size-4" />Back</a>;
-  if (!data) return <div className="pt-6">{BackLink}<Checking /></div>;
-  if (data instanceof Error) return <div className="flex flex-col gap-6 pt-6">{BackLink}<Problem error={data} retry={() => setAttempt(n => n + 1)} /></div>;
+  const BackLink = <a href={back} className="inline-flex items-center gap-1 self-start rounded-md text-[15px] text-brand-text hover:underline"><ArrowLeft className="size-4" />Back</a>;
+  if (!data) return <div className="flex flex-col">{BackLink}<Checking /></div>;
+  if (data instanceof Error) return <div className="flex flex-col gap-6">{BackLink}<Problem error={data} retry={() => setAttempt(n => n + 1)} /></div>;
 
   const { meta, releases } = data;
+  const listed = cat?.apps[meta.full], shelf = cat?.shelves.find(([, l]) => l.includes(meta.full))?.[0];
   const r = check(releases, device, { homepage: meta.homepage }) as unknown as Verdict; // match.js is plain JS
-  const [owner, name] = meta.full.split('/'), repo = `https://github.com/${meta.full}`;
+  const [owner, name] = meta.full.split('/'), repo = `https://github.com/${meta.full}`, mine = MINE.test(meta.full);
   const site = https(meta.homepage) && !STORES.test(meta.homepage!) ? meta.homepage : undefined;
   const [Mark, words] = VERDICT[r.fit];
   const history = releases.filter(x => !x.draft).slice(0, 10).reverse()
     .map(x => ({ version: x.tag, downloads: x.assets.reduce((s, a) => s + (a.downloads || 0), 0) }));
   const showChart = history.filter(x => x.downloads > 0).length >= 3;
+  const systems = [...new Set(r.files.map(f => (OS_NAMES as Record<string, string>)[f.os!]).filter(Boolean))];
+  const info: [string, ReactNode][] = [
+    ['Developer', mine ? 'The RightFile contributors' : <span translate="no">{owner}</span>],
+    ...(shelf ? [['Category', shelf] as [string, ReactNode]] : []),
+    ...(r.best?.size ? [['Size', `${size(r.best.size)}, ${KIND[r.best.kind!] || 'file'}`] as [string, ReactNode]] : []),
+    ...(r.release ? [['Version', <span translate="no">{r.release.tag}</span>] as [string, ReactNode]] : []),
+    ...(r.release?.published ? [['Released', fullDate(r.release.published)] as [string, ReactNode]] : []),
+    ...(systems.length ? [['Runs on', systems.join(', ')] as [string, ReactNode]] : []),
+    ...(meta.license && meta.license !== 'NOASSERTION' ? [['Licence', meta.license] as [string, ReactNode]] : []),
+    ...(meta.language ? [['Language', meta.language] as [string, ReactNode]] : []),
+    ...(meta.pushed ? [['Last change', ago(meta.pushed)] as [string, ReactNode]] : []),
+    ['Source code', <External href={repo}>GitHub</External>],
+    ...(site ? [['Website', <External href={site}>{new URL(site).hostname.replace(/^www\./, '')}</External>] as [string, ReactNode]] : []),
+  ];
 
   return (
-    <div className="flex flex-col gap-8 pt-6">
+    <article className="mx-auto flex max-w-[64rem] flex-col">
       {BackLink}
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
-        <header className="flex flex-col gap-5 sm:flex-row">
-          <img className="size-16 shrink-0 rounded-[14px] bg-surface-3" src={avatar(meta.avatar, 64) || 'icons/icon.svg'} onError={noPhoto} alt="" width={64} height={64} />
-          <div className="flex min-w-0 flex-col gap-3">
-            <div>
-              <h1 tabIndex={-1} translate="no" className="break-words text-[clamp(2rem,4.5vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.035em] outline-none">{name}</h1>
-              {!MINE.test(meta.full) && <p className="mt-1 text-ink-subtle" translate="no">by {owner}</p>}
-            </div>
-            {meta.description && <p className="max-w-[60ch] text-[17px] leading-relaxed text-ink-muted">{meta.description}</p>}
-            <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-ink-subtle">
-              <li className="flex items-center gap-1.5"><Star className="size-4" />{meta.stars.toLocaleString('en')} stars</li>
-              {meta.forks != null && <li className="flex items-center gap-1.5"><GitFork className="size-4" />{meta.forks.toLocaleString('en')} forks</li>}
-              {meta.license && meta.license !== 'NOASSERTION' && <li className="flex items-center gap-1.5"><Scale className="size-4" />{meta.license} license</li>}
-              {meta.language && <li className="flex items-center gap-1.5"><Code2 className="size-4" />{meta.language}</li>}
-              {meta.pushed && <li className="flex items-center gap-1.5"><Clock className="size-4" />Updated {ago(meta.pushed)}</li>}
-              {meta.archived && <li className="flex items-center gap-1.5 text-ink-muted"><AlertTriangle className="size-4" />No longer maintained</li>}
-            </ul>
-            <p className="flex flex-wrap gap-4 text-sm"><External href={repo}>Source code</External>{site && <External href={site}>Website</External>}</p>
+      <header className="mt-5 flex gap-4 sm:gap-6">
+        <AppIcon app={{ ...meta, icon: listed?.icon ?? meta.icon, org: meta.org ?? listed?.org }} size={128} className="size-24 sm:size-32" />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <h1 tabIndex={-1} translate="no" className="break-words text-[26px] font-bold leading-tight tracking-[-0.02em] outline-none sm:text-[32px]">{name}</h1>
+          {meta.description && <p className="mt-0.5 line-clamp-2 text-[15px] leading-snug text-ink-subtle">{meta.description}</p>}
+          {!mine && <a href={`https://github.com/${owner}`} target="_blank" rel="noopener" translate="no" className="mt-1 self-start text-sm text-brand-text hover:underline">{owner}</a>}
+          <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-4">
+            {r.best ? (
+              <a className="btn-primary h-9 px-5" href={https(r.best.url)} rel="noopener"><Download className="size-4" />Download</a>
+            ) : r.store ? (
+              <a className="btn-primary h-9 px-5" href={https(r.store.url)} target="_blank" rel="noopener">{r.store.label}<ExternalLink className="size-4" /></a>
+            ) : null}
+            {r.best && r.store && <a className="btn-secondary h-9" href={https(r.store.url)} target="_blank" rel="noopener">{r.store.label}<ExternalLink className="size-4" /></a>}
+            <a className="btn-secondary hidden h-9 sm:inline-flex" href={repo} target="_blank" rel="noopener"><Code2 className="size-4" />Source code</a>
+            {r.best?.size! > 0 && <span className="text-[13px] text-ink-subtle">{size(r.best!.size!)}</span>}
           </div>
-        </header>
+        </div>
+      </header>
+      <p className={cn('mt-4 flex items-center gap-2 text-sm font-semibold', r.fit === 'yes' ? 'text-match' : r.fit === 'maybe' ? 'text-ink' : 'text-ink-subtle')}>
+        <Mark className="size-4" strokeWidth={2.5} aria-hidden="true" />{words} {noun}
+      </p>
 
-        <aside aria-labelledby="verdict" className="flex flex-col gap-4 self-start rounded-2xl border border-hairline bg-surface-1 p-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.04)] lg:sticky lg:top-20 lg:row-span-2">
-          <h2 id="verdict" className={cn('flex items-center gap-2 text-base font-semibold', r.fit === 'yes' ? 'text-match' : r.fit === 'maybe' ? 'text-ink' : 'text-ink-muted')}>
-            <Mark className="size-5" strokeWidth={2.25} />{words} {noun}
-          </h2>
-          {r.reasons.map((x, i) => <p key={i} className="text-sm leading-relaxed text-ink-muted">{x}</p>)}
-          {r.best && (
-            <>
-              <a className="btn-primary h-11 justify-center text-[15px]" href={https(r.best.url)} rel="noopener">
-                <Download className="size-4" />Download {name}{r.best.size! > 0 && <span className="font-normal opacity-75">{size(r.best.size!)}</span>}
-              </a>
-              <div className="rounded-xl border border-hairline bg-canvas/60 p-4"><Decoder name={r.best.name} /></div>
-              {HINT[r.best.kind!] && <p className="text-[13px] leading-relaxed text-ink-subtle">{HINT[r.best.kind!]}</p>}
-            </>
-          )}
-          {r.store && <a className={cn(r.best ? 'btn-secondary' : 'btn-primary', 'justify-center')} href={https(r.store.url)} target="_blank" rel="noopener">{r.store.label}<ExternalLink className="size-4" /></a>}
-          {r.release && (
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 border-t border-hairline pt-4 text-sm">
-              <dt className="text-ink-subtle">Version</dt><dd translate="no" className="font-mono text-[13px]">{r.release.tag}</dd>
-              {r.release.published && <><dt className="text-ink-subtle">Released</dt><dd><time dateTime={r.release.published} title={fullDate(r.release.published)}>{ago(r.release.published)}</time></dd></>}
-              {r.best?.downloads! > 0 && <><dt className="text-ink-subtle">Downloads</dt><dd>{r.best!.downloads!.toLocaleString('en')}</dd></>}
-            </dl>
-          )}
-          <External href={`${repo}/releases`} className="text-sm">All releases on GitHub</External>
-        </aside>
+      <dl aria-label="At a glance" className="rail mt-5 justify-between gap-0 border-y border-hairline py-3">
+        <Stat label="Stars" value={compact(meta.stars)} note="on GitHub" />
+        {r.release && <Stat label="Version" value={r.release.tag.replace(/^v(?=\d)/, '')} note={r.release.published && ago(r.release.published)} />}
+        {r.best?.size! > 0 && <Stat label="Size" value={size(r.best!.size!)} note={KIND[r.best!.kind!]} />}
+        {r.best?.downloads! > 0 && <Stat label="Downloads" value={compact(r.best!.downloads!)} note="of this file" />}
+        {meta.license && meta.license !== 'NOASSERTION' && <Stat label="Licence" value={meta.license} note="open source" />}
+        {meta.language && <Stat label="Language" value={meta.language} note="built with" />}
+        {meta.archived && <Stat label="Status" value="Archived" note="no longer updated" />}
+      </dl>
 
-        <div className="flex min-w-0 flex-col gap-10">
+      <div className="mt-8 flex flex-col gap-8 [&>section:first-child]:border-t-0 [&>section:first-child]:pt-0">
+        {shots.length > 0 && (
+          <Section title="Screenshots" id="shots-title" side={shots.length > 2 && <RailButtons rail={rail} label="screenshots" />}>
+            <ul ref={rail} className="rail -mx-4 scroll-px-4 px-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:scroll-px-0 lg:px-0">
+              {shots.map((s, i) => (
+                <li key={s.src} className="shrink-0">
+                  <a href={s.src} target="_blank" rel="noopener" className="block overflow-hidden rounded-xl border border-hairline bg-surface-1">
+                    <img src={s.src} loading="lazy" decoding="async" className="h-64 w-auto max-w-[86vw] object-contain sm:h-96"
+                      alt={s.alt && !/^(image|img|screenshot|screen ?shot|preview|demo|\d+)$/i.test(s.alt.trim()) ? s.alt : `Screenshot ${i + 1} of ${name}`}
+                      onError={e => e.currentTarget.closest('li')?.remove()} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
+        {r.release?.notes?.length! > 0 && (
+          <Section title="What’s new" id="news-title" side={<External href={`${repo}/releases`} className="text-[15px]">Version history</External>}>
+            <WhatsNew release={r.release!} />
+          </Section>
+        )}
+        <Section title={r.best ? `The file for your ${noun}` : `Files for your ${noun}`} id="file-title">
+          <div className="flex flex-col gap-4">
+            {r.reasons.map((x, i) => <p key={i} className="max-w-[70ch] text-[15px] leading-relaxed text-ink-muted">{x}</p>)}
+            {r.best && <div className="rounded-xl bg-surface-1 p-4 sm:p-5"><Decoder name={r.best.name} /></div>}
+            {r.best && HINT[r.best.kind!] && <p className="max-w-[70ch] text-[13px] leading-relaxed text-ink-subtle">{HINT[r.best.kind!]}</p>}
+            {r.others.length > 0 && <div><h3 className="mb-1 text-sm font-semibold">Other files for your {noun}</h3><div className="-mx-3">{r.others.map(f => <FileLink key={f.url} f={f} />)}</div></div>}
+          </div>
+        </Section>
+        {showChart && (
+          <Section title="Downloads per version" id="chart-title">
+            <Suspense fallback={<div className="h-56 rounded-xl bg-surface-1" />}><DownloadsChart data={history} /></Suspense>
+          </Section>
+        )}
+        <Section title="Information" id="info-title">
+          <dl className="grid grid-cols-1 gap-x-10 sm:grid-cols-2">
+            {info.map(([k, v]) => (
+              <div key={k} className="flex justify-between gap-6 border-b border-hairline py-3 text-[15px]">
+                <dt className="shrink-0 text-ink-subtle">{k}</dt><dd className="min-w-0 truncate text-right">{v}</dd>
+              </div>
+            ))}
+          </dl>
           {meta.topics?.length! > 0 && (
-            <ul aria-label="Topics" translate="no" className="flex flex-wrap gap-1.5">
-              {meta.topics!.map(t => <li key={t}><a href={`#/?${new URLSearchParams({ q: `topic:${t}` })}`} className="block rounded-full border border-hairline px-2.5 py-1 text-xs text-ink-muted hover:border-hairline-strong hover:text-ink">{t}</a></li>)}
+            <ul aria-label="Topics" translate="no" className="mt-4 flex flex-wrap gap-1.5">
+              {meta.topics!.map(t => <li key={t}><a href={`#/search?${new URLSearchParams({ q: `topic:${t}` })}`} className="block rounded-full bg-surface-2 px-3 py-1 text-[13px] text-ink-muted hover:bg-surface-3 hover:text-ink">{t}</a></li>)}
             </ul>
           )}
-          {shots.length > 0 && (
-            <Section title="Screenshots" id="shots-title">
-              <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
-                {shots.map((s, i) => (
-                  <li key={s.src} className="shrink-0 snap-start">
-                    <a href={s.src} target="_blank" rel="noopener" className="block overflow-hidden rounded-xl border border-hairline bg-surface-2">
-                      <img src={s.src} loading="lazy" decoding="async" className="h-56 w-auto max-w-[80vw] object-contain"
-                        alt={s.alt && !/^(image|img|screenshot|screen ?shot|preview|demo|\d+)$/i.test(s.alt.trim()) ? s.alt : `Screenshot ${i + 1} of ${name}`}
-                        onError={e => e.currentTarget.closest('li')?.remove()} />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          )}
-          {r.release?.notes?.length! > 0 && (
-            <Section title={`What’s new in ${r.release!.tag}`} id="news-title">
-              <Notes lines={r.release!.notes!} />
-              <External href={r.release!.url} className="text-sm">Full release notes</External>
-            </Section>
-          )}
-          {showChart && (
-            <Section title="Downloads per version" id="chart-title">
-              <Suspense fallback={<div className="h-56 rounded-xl border border-hairline bg-surface-1" />}><DownloadsChart data={history} /></Suspense>
-            </Section>
-          )}
-          {r.others.length > 0 && <Section title={`Other files for your ${noun}`} id="others-title"><div className="-mx-3">{r.others.map(f => <FileLink key={f.url} f={f} />)}</div></Section>}
-          {r.files.length > 0 && (
-            <details className="rounded-xl border border-hairline bg-surface-1">
-              <summary className="cursor-pointer list-none rounded-xl px-4 py-3 text-sm font-medium marker:hidden hover:bg-surface-2">All files in {r.release?.tag || 'this release'} ({r.files.length})</summary>
-              <div className="flex flex-col gap-4 border-t border-hairline p-2 pb-3">
-                {GROUPS.map(([os, label]) => {
-                  const fs = r.files.filter(f => ((f.os! in (OS_NAMES as object)) ? f.os : null) === os);
-                  return fs.length > 0 && <div key={label}><h3 className="px-3 pb-1 pt-2 text-xs font-medium text-ink-subtle">{label}</h3>{fs.map(f => <FileLink key={f.url} f={f} />)}</div>;
-                })}
-              </div>
-            </details>
-          )}
-          <Badge full={meta.full} />
-        </div>
+        </Section>
+        {r.files.length > 0 && (
+          <details className="rounded-xl bg-surface-1">
+            <summary className="cursor-pointer list-none rounded-xl px-4 py-3 text-sm font-medium marker:hidden hover:bg-surface-2">All files in {r.release?.tag || 'this release'} ({r.files.length})</summary>
+            <div className="flex flex-col gap-4 border-t border-hairline p-2 pb-3">
+              {GROUPS.map(([os, label]) => {
+                const fs = r.files.filter(f => ((f.os! in (OS_NAMES as object)) ? f.os : null) === os);
+                return fs.length > 0 && <div key={label}><h3 className="px-3 pb-1 pt-2 text-xs font-medium text-ink-subtle">{label}</h3>{fs.map(f => <FileLink key={f.url} f={f} />)}</div>;
+              })}
+            </div>
+          </details>
+        )}
+        <Badge full={meta.full} />
       </div>
-    </div>
+    </article>
   );
 }

@@ -6,7 +6,7 @@ import { storeLinks } from './match.js';
 const API = 'https://api.github.com/';
 const rate = { left: null, reset: 0 };
 export const trimRepo = r => ({ full: r.full_name, description: r.description, homepage: r.homepage, stars: r.stargazers_count,
-  forks: r.forks_count, language: r.language, avatar: r.owner?.avatar_url, archived: r.archived, pushed: r.pushed_at,
+  forks: r.forks_count, language: r.language, avatar: r.owner?.avatar_url, org: r.owner?.type === 'Organization' || undefined, archived: r.archived, pushed: r.pushed_at,
   license: r.license?.spdx_id, topics: (r.topics || []).slice(0, 8) });
 export const trimReleases = d => d.map((r, i) => ({ tag: r.tag_name, name: r.name, draft: r.draft, prerelease: r.prerelease,
   published: r.published_at, url: r.html_url, links: storeLinks(r.body), notes: i < 3 ? notesFrom(r.body) : undefined,

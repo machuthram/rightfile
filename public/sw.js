@@ -1,6 +1,6 @@
 // Keeps RightFile's own files so it opens offline: always the network first, the saved copy only when offline.
 // GitHub's answers aren't touched here (the app keeps those itself).
-const CACHE = 'rightfile-v3';
+const CACHE = 'rightfile-v4';
 const SHELL = ['./', 'manifest.webmanifest', 'icons/icon.svg']; // the built scripts, styles and fonts are kept as they are first fetched (their names change each build)
 
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); });

@@ -7,7 +7,7 @@ import { loadCatalog, DEVICES, fitOn } from '@/lib/catalog.js';
 export type Device = { os: string; arch: string; sure?: boolean };
 export type Fit = 'yes' | 'maybe' | 'no' | null;
 export type App = {
-  full: string; description?: string; homepage?: string; stars: number; forks?: number; language?: string; avatar?: string;
+  full: string; description?: string; homepage?: string; stars: number; forks?: number; language?: string; avatar?: string; icon?: string; org?: boolean;
   archived?: boolean; pushed?: string; license?: string; topics?: string[]; fits?: string; tag?: string; released?: string;
 };
 export type Catalog = {

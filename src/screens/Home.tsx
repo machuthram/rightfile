@@ -1,120 +1,150 @@
-// Home: the pick of the day and the shelves; #/?shelf=… is one shelf.
-import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+// Discover (#/), one category (#/?shelf=…) and the list of categories (#/categories).
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronRight } from 'lucide-react';
 import { SHELVES, shelfQuery } from '@/lib/catalog.js';
-import { MINE, avatar, https, pageOf, noPhoto } from '@/lib/format';
-import { fitOf, go, useCatalog, useDevice, type App, type Catalog } from '@/state';
+import { https, pageOf } from '@/lib/format';
+import { fitOf, useCatalog, useDevice, type App, type Catalog, type Device } from '@/state';
 import { Tabs, TabsList, TabsTrigger } from '@/components/motion/tabs';
 import { EmptyState } from '@/components/ui/empty-state';
-import { AppGrid, CardSkeletons } from '@/components/rf/AppCard';
-import { Decoder } from '@/components/rf/Decoder';
+import { AppList, Get, RailButtons, RowSkeletons, Section, Shelf } from '@/components/rf/AppRow';
+import { AppIcon } from '@/components/rf/AppIcon';
+import { CATEGORIES, CategoryTile, categoryHref } from '@/components/rf/Shell';
 import { LiveSearch } from './Results';
 
-// Popular: the most-starred app of every shelf, then the next of each, and so on, so no one kind of app fills the front page.
-function popular(c: Catalog) {
-  const out: App[] = [], seen = new Set<string>();
-  for (let batch: (App | null)[] = [null]; batch.length;) {
-    batch = c.shelves.map(([, l]) => l.find(f => c.apps[f] && !seen.has(f))).filter((f): f is string => !!f && !seen.has(f) && !!seen.add(f)).map(f => c.apps[f]);
-    out.push(...(batch as App[]).sort((a, b) => b.stars - a.stars));
-  }
-  return out;
-}
 const POPULAR: Record<string, string> = { android: 'topic:android-app', ios: 'topic:ios-app', macos: 'topic:macos-app' }; // without the catalog; others: desktop apps
-const NAMES = ['Popular', ...(SHELVES as [string, string][]).map(([n]) => n)];
+const rank = (a: App, d: Device) => ({ yes: 2, maybe: 1 } as Record<string, number>)[fitOf(a, d) || ''] || 0;
+/** A shelf's apps, the ones for this device first; only those when there are enough of them. */
+function forDevice(apps: App[], d: Device) {
+  const fits = apps.filter(a => rank(a, d) > 0).sort((a, b) => rank(b, d) - rank(a, d));
+  return fits.length >= 3 ? fits : apps;
+}
+const PageTitle = ({ title, sub }: { title: string; sub?: string }) => (
+  <header className="mb-6">
+    <h1 tabIndex={-1} className="text-[30px] font-bold leading-tight tracking-[-0.02em] outline-none sm:text-[34px]">{title}</h1>
+    {sub && <p className="mt-1 text-[15px] text-ink-subtle">{sub}</p>}
+  </header>
+);
 
-function Pick({ c }: { c: Catalog }) {
-  const { device, noun } = useDevice();
-  const i = c.devices.indexOf(`${device.os}/${device.arch}`), all = c.featured.filter(f => f.files[i] && c.apps[f.full]);
-  const [shot, setShot] = useState(true);
+function Featured({ c }: { c: Catalog }) {
+  const { device } = useDevice();
+  const rail = useRef<HTMLUListElement>(null);
+  const [hidden, setHidden] = useState<Set<string>>(new Set());
+  const i = c.devices.indexOf(`${device.os}/${device.arch}`);
+  const all = c.featured.filter(f => c.apps[f.full] && https(f.shot) && f.files[i] && !hidden.has(f.full));
   if (!all.length) return null;
-  const f = all[Math.floor(Date.now() / 864e5) % all.length], app = c.apps[f.full], [owner, name] = f.full.split('/');
+  const start = Math.floor(Date.now() / 864e5) % all.length; // a different app leads each day
+  const list = [...all.slice(start), ...all.slice(0, start)].slice(0, 5); // screenshots are full-size pictures: keep the row light
+  const shelfOf = (full: string) => c.shelves.find(([, l]) => l.includes(full))?.[0];
   return (
-    <article aria-labelledby="pick-name" className="overflow-hidden rounded-2xl border border-hairline bg-surface-1 shadow-[inset_0_1px_0_rgb(255_255_255/0.04)]">
-      {shot && https(f.shot) && (
-        <a href={pageOf(f.full)} tabIndex={-1} aria-hidden="true" className="block border-b border-hairline bg-surface-2">
-          <img src={f.shot} alt="" decoding="async" className="aspect-[16/8] w-full object-cover object-top" onError={() => setShot(false)} />
-        </a>
-      )}
-      <div className="flex flex-col gap-4 p-5 sm:p-6">
-        <div className="flex items-center gap-3">
-          <img className="size-11 rounded-[10px] bg-surface-3" src={avatar(app.avatar, 44) || 'icons/icon.svg'} onError={noPhoto} alt="" width={44} height={44} />
-          <div className="min-w-0">
-            <p className="text-xs text-ink-subtle">Today’s pick</p>
-            <h2 id="pick-name" translate="no" className="truncate text-lg font-semibold tracking-[-0.02em]">{name}</h2>
-          </div>
-        </div>
-        {app.description && <p className="line-clamp-2 text-sm text-ink-muted">{app.description}{!MINE.test(f.full) && <span className="text-ink-subtle"> By {owner}.</span>}</p>}
-        <div className="rounded-xl border border-hairline bg-canvas/60 p-4">
-          <p className="mb-3 text-xs text-ink-subtle">The file for your {noun}</p>
-          <Decoder name={f.files[i]} />
-        </div>
-        <a className="btn-primary self-start" href={pageOf(f.full)}>Get {name}<ArrowRight className="size-4" /></a>
+    <section aria-labelledby="featured-title">
+      <div className="mb-3 flex items-center justify-between">
+        <h2 id="featured-title" className="text-[20px] font-bold tracking-[-0.01em]">Featured for your device</h2>
+        <div className="flex gap-1.5"><RailButtons rail={rail} label="featured apps" /></div>
       </div>
-    </article>
+      <ul ref={rail} className="rail -mx-4 scroll-px-4 px-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:scroll-px-0 lg:px-0">
+        {list.map((f, n) => {
+          const app = c.apps[f.full], name = f.full.split('/')[1];
+          return (
+            <li key={f.full} className="w-[min(86vw,34rem)] shrink-0 lg:w-[calc((100%-1rem)/2)]">
+              <article className="relative overflow-hidden rounded-2xl border border-hairline bg-surface-1">
+                <img src={f.shot} alt="" decoding="async" loading={n < 2 ? 'eager' : 'lazy'} className="aspect-[16/9] w-full bg-surface-2 object-cover object-top"
+                  onError={() => setHidden(h => new Set(h).add(f.full))} />
+                <div className="flex items-center gap-3 border-t border-hairline p-4">
+                  <AppIcon app={app} size={48} className="size-12" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs text-ink-subtle">{n === 0 ? 'Today’s pick' : shelfOf(f.full)}</p>
+                    <h3 className="truncate text-[15px] font-semibold"><a href={pageOf(f.full)} translate="no" className="outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-brand">{name}</a></h3>
+                    <p className="truncate text-[13px] text-ink-subtle">{app.description}</p>
+                  </div>
+                  <Get app={app} />
+                </div>
+              </article>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
-export function Home({ params }: { params: URLSearchParams }) {
+export function Discover() {
   const { device, noun } = useDevice();
   const c = useCatalog();
-  const shelf = NAMES.includes(params.get('shelf') || '') ? params.get('shelf')! : '';
-  const [only, setOnly] = useState(() => (localStorage.getItem('onlyMine') ?? (device.os === 'ios' ? '0' : '1')) === '1');
-  useEffect(() => { document.title = shelf ? `${shelf} apps on RightFile` : 'RightFile: open-source apps, the right download for your device'; }, [shelf]);
-
-  const apps = useMemo(() => !c ? [] : shelf
-    ? (c.shelves.find(([n]) => n === shelf)?.[1] || []).map(f => c.apps[f]).filter(Boolean)
-    : popular(c), [c, shelf]);
-  const fits = useMemo(() => apps.filter(a => fitOf(a, device) === 'yes' || fitOf(a, device) === 'maybe')
-    .sort((a, b) => Number(fitOf(b, device) === 'yes') - Number(fitOf(a, device) === 'yes')), [apps, device]);
-  const list = only ? fits : apps;
-
+  useEffect(() => { document.title = 'RightFile: open-source apps, the right download for your device'; }, []);
+  const top = useMemo(() => !c ? [] : Object.values(c.apps).filter(a => fitOf(a, device) === 'yes').sort((a, b) => b.stars - a.stars).slice(0, 15), [c, device]);
   return (
     <>
-      {!shelf && (
-        <section className="grid items-center gap-10 pb-14 pt-10 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
-          <div>
-            <h1 tabIndex={-1} className="max-w-[16ch] text-[clamp(2.25rem,5.4vw,3.6rem)] font-semibold leading-[1.04] tracking-[-0.035em] outline-none">
-              Every open-source app on GitHub, with the right file for your {noun}.
-            </h1>
-            <p className="mt-5 max-w-[46ch] text-[17px] leading-relaxed text-ink-muted">
-              RightFile reads each project’s downloads and picks the one made for your system and chip. Plain rules that run on your device: no account, nothing tracked.
-            </p>
-          </div>
-          {c === undefined ? <div className="h-80 rounded-2xl border border-hairline bg-surface-1" /> : c && <Pick c={c} />}
-        </section>
-      )}
-
-      <section aria-labelledby="shelf-title" className={shelf ? 'pt-8' : ''}>
-        <div className="mb-5 flex flex-col gap-4">
-          {shelf ? <h1 id="shelf-title" tabIndex={-1} className="text-3xl font-semibold tracking-[-0.03em] outline-none">{shelf}</h1>
-            : <h2 id="shelf-title" className="sr-only">Shelves</h2>}
-          <nav aria-label="Shelves" className="shelf-tabs -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-            <Tabs value={shelf || 'Popular'} onValueChange={v => go(v === 'Popular' ? '#/' : `#/?${new URLSearchParams({ shelf: v })}`)} variant="pill" sound={false}>
-              <TabsList className="w-max">
-                {NAMES.map(n => <TabsTrigger key={n} value={n}>{n}</TabsTrigger>)}
-              </TabsList>
-            </Tabs>
-          </nav>
+      <PageTitle title="Discover" sub={`Open-source apps from GitHub, with the right file for your ${noun}.`} />
+      {c === undefined && <RowSkeletons />}
+      {c === null && <LiveSearch q={shelfQuery(POPULAR[device.os] || 'topic:desktop-app')} byStars level="h2" />}
+      {c && (
+        <div className="flex flex-col gap-8">
+          <Featured c={c} />
+          <Shelf title={`Top apps for your ${noun}`} apps={top} ranked />
+          {c.shelves.map(([n, l]) => <Shelf key={n} title={n} href={categoryHref(n)} apps={forDevice(l.map(f => c.apps[f]).filter(Boolean), device).slice(0, 12)} />)}
         </div>
+      )}
+    </>
+  );
+}
 
-        {c === undefined && <CardSkeletons />}
-        {c === null && <LiveSearch q={shelfQuery((SHELVES as [string, string][]).find(([n]) => n === shelf)?.[1] || POPULAR[device.os] || 'topic:desktop-app')} byStars level={shelf ? 'h2' : 'h3'} />}
-        {c && (
-          <>
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <p role="status" className="text-sm text-ink-subtle">
-                {only ? `${fits.length} of ${apps.length} apps have a file for your ${noun}.` : `${apps.length} apps, ${fits.length} with a file for your ${noun}.`}
-              </p>
-              <label className="check">
-                <input type="checkbox" checked={only} onChange={e => { setOnly(e.target.checked); localStorage.setItem('onlyMine', e.target.checked ? '1' : '0'); }} />
-                Only apps with a file for your {noun}
-              </label>
-            </div>
-            {list.length ? <AppGrid items={list} level={shelf ? 'h2' : 'h3'} />
-              : <EmptyState title={`Nothing here for your ${noun} yet`} text="Turn off the filter to see every app on this shelf." />}
-          </>
-        )}
-      </section>
+export function Category({ name }: { name: string }) {
+  const { device, noun } = useDevice();
+  const c = useCatalog();
+  const [only, setOnly] = useState(() => (localStorage.getItem('onlyMine') ?? (device.os === 'ios' ? '0' : '1')) === '1');
+  useEffect(() => { document.title = `${name} apps on RightFile`; }, [name]);
+  const apps = useMemo(() => (c?.shelves.find(([n]) => n === name)?.[1] || []).map(f => c!.apps[f]).filter(Boolean), [c, name]);
+  const fits = useMemo(() => apps.filter(a => rank(a, device) > 0).sort((a, b) => rank(b, device) - rank(a, device)), [apps, device]);
+  const list = only ? fits : apps;
+  return (
+    <>
+      <header className="mb-6 flex items-center gap-4">
+        <CategoryTile name={name} className="size-14" />
+        <div className="min-w-0">
+          <h1 tabIndex={-1} className="text-[30px] font-bold leading-tight tracking-[-0.02em] outline-none sm:text-[34px]">{name}</h1>
+          {c && <p role="status" className="text-[15px] text-ink-subtle">{apps.length} apps, {fits.length} for your {noun}</p>}
+        </div>
+      </header>
+      {c === undefined && <RowSkeletons />}
+      {c === null && <LiveSearch q={shelfQuery((SHELVES as [string, string][]).find(([n]) => n === name)?.[1] || '')} byStars level="h2" />}
+      {c && (
+        <>
+          <Tabs value={only ? 'mine' : 'all'} variant="pill" sound={false} className="mb-4"
+            onValueChange={v => { setOnly(v === 'mine'); localStorage.setItem('onlyMine', v === 'mine' ? '1' : '0'); }}>
+            <TabsList aria-label="Which apps to show"><TabsTrigger value="mine">For your {noun}</TabsTrigger><TabsTrigger value="all">All apps</TabsTrigger></TabsList>
+          </Tabs>
+          {list.length ? <AppList items={list} level="h2" />
+            : <EmptyState title={`Nothing here for your ${noun} yet`} text="Switch to All apps to see every app in this category." />}
+        </>
+      )}
+    </>
+  );
+}
+
+export function Categories() {
+  const c = useCatalog();
+  useEffect(() => { document.title = 'Categories on RightFile'; }, []);
+  return (
+    <>
+      <PageTitle title="Categories" />
+      <Section title="Browse by kind of app" className="border-t-0 pt-0">
+        <ul className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 xl:grid-cols-3">
+          {CATEGORIES.map(n => {
+            const count = c?.shelves.find(([s]) => s === n)?.[1].length;
+            return (
+              <li key={n}>
+                <a href={categoryHref(n)} className="group flex items-center gap-3.5 rounded-lg">
+                  <CategoryTile name={n} className="size-11" />
+                  <span className="flex min-h-16 flex-1 items-center gap-2 border-b border-hairline">
+                    <span className="flex-1"><span className="block text-[15px] font-semibold">{n}</span>{count != null && <span className="block text-[13px] text-ink-subtle">{count} apps</span>}</span>
+                    <ChevronRight className="size-4 text-ink-subtle" aria-hidden="true" />
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </Section>
     </>
   );
 }

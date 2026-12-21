@@ -5,6 +5,7 @@ import { writeFileSync } from 'node:fs';
 import { SHELVES, shelfQuery, DEVICES, fitsOf } from '../src/lib/catalog.js';
 import { trimRepo, trimReleases, shotsFrom } from '../src/lib/github.js';
 import { pickRelease } from '../src/lib/match.js';
+import { findIcon } from './icon.mjs';
 
 const [out] = process.argv.slice(2);
 if (!out) throw new Error('usage: node scripts/catalog.mjs <output file>');
@@ -44,6 +45,15 @@ for (let i = 0; i < list.length; i += 6) await Promise.all(list.slice(i, i + 6).
   releasesOf.set(r.full_name, rels);
 }));
 
+// Each app's own icon (see icon.mjs); without one the page draws a letter tile, or shows an organization's logo.
+const readmes = new Map();
+const readme = async full => readmes.get(full) ?? readmes.set(full, await api(`repos/${full}/readme`, 'application/vnd.github.html+json') || '').get(full);
+const names = Object.keys(apps);
+for (let i = 0; i < names.length; i += 6) await Promise.all(names.slice(i, i + 6).map(async full => {
+  const icon = await findIcon(full, await readme(full));
+  if (icon) apps[full].icon = icon;
+}));
+
 // Featured on the home page: established apps (a year old, 3,000+ stars, updated in the last six months) with a screenshot,
 // and the file each device gets, for the decoder.
 const days = d => (Date.now() - new Date(d)) / 864e5;
@@ -51,7 +61,7 @@ const established = full => { const r = repos.get(full); return days(r.created_a
 const featured = [];
 for (const [, names] of shelves) for (const full of names.filter(n => apps[n] && established(n)).slice(0, 3)) {
   if (featured.some(f => f.full === full)) continue;
-  const html = await api(`repos/${full}/readme`, 'application/vnd.github.html+json');
+  const html = await readme(full);
   const shot = shotsFrom(html || '', full).find(s => !/[?&]jwt=/.test(s.src)); // signed links expire within minutes
   if (!shot) continue;
   const rels = releasesOf.get(full);
@@ -60,4 +70,4 @@ for (const [, names] of shelves) for (const full of names.filter(n => apps[n] &&
 
 const kept = shelves.map(([name, names]) => [name, names.filter(n => apps[n])]);
 writeFileSync(out, JSON.stringify({ at: new Date().toISOString(), devices: DEVICES, shelves: kept, apps, featured }));
-console.log(`${Object.keys(apps).length} apps on ${kept.length} shelves, ${featured.length} featured → ${out}`);
+console.log(`${Object.keys(apps).length} apps (${names.filter(n => apps[n].icon).length} with icons) on ${kept.length} shelves, ${featured.length} featured → ${out}`);

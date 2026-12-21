@@ -7,13 +7,11 @@ RightFile's own code is under the MIT license in `LICENSE`. These parts come fro
 |---|---|---|---|
 | Area chart (`src/components/evilcharts`) | [Evil Charts](https://evilcharts.com) | MIT | (c) 2026 Gurbinder |
 | Copy button (`src/components/arc`) | [Arc UI](https://uiarc.dev), free library | MIT | (c) 2026 Elia Kuratli |
-| Search field (`src/components/bencho`) | [Bencho](https://bencho.dev) | MIT (not the Bencho name or mark) | (c) 2026 Lorenzo Cabra |
-| Tabs (`src/components/motion`, `src/lib/sound.tsx`, `src/lib/sounds`, `src/lib/audio-context.ts`, `src/lib/i18n.tsx`, `src/lib/ease.ts`) | [beUI](https://beui.dev) | MIT | (c) 2026 Saurabh Chauhan |
+| Segmented control (`src/components/motion`, `src/lib/sound.tsx`, `src/lib/sounds`, `src/lib/audio-context.ts`, `src/lib/i18n.tsx`, `src/lib/ease.ts`) | [beUI](https://beui.dev) | MIT | (c) 2026 Saurabh Chauhan |
 | Empty state (`src/components/ui/empty-state.*`) | [affectUI](https://www.affectui.com), free items | MIT | (c) 2026 Florian Höller (adfects) |
 | Skeleton (`src/components/boardui`, and its sheen in `src/index.css`) | [BoardUI](https://www.boardui.com) | MIT | (c) 2026 Mertcan Dundar Esmergul (BoardUI) |
 | Thinking orb (npm `thinking-orbs`) | [Libraries.dev](https://libraries.dev) | MIT | (c) 2026 Jakub Antalik |
 | Device dialog motion (`.t-modal` in `src/index.css`) | [transitions.dev](https://transitions.dev) | Transitions.dev License: free to use in products; not to be republished as a transitions collection | (c) 2026 Jakub Antalik / Transitions.dev |
-| Geist and Geist Mono fonts (npm `@fontsource-variable/geist*`) | Vercel | SIL Open Font License 1.1 | (c) 2023 Vercel |
 
 The MIT license text: permission is hereby granted, free of charge, to any person obtaining a copy of this software
 and associated documentation files (the "Software"), to deal in the Software without restriction, including without
