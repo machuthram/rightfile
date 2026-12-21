@@ -76,7 +76,7 @@ function home(params) {
     h('section', { class: 'intro' }, h('h1', { tabindex: '-1' }, 'Open-source apps, the right download'),
       h('p', {}, `Find an app on GitHub and get the file that fits your ${deviceNoun(device.os)}. Simple rules on your device decide it: no account, no tracking.`)),
     form, chips, results);
-  search(text ? `${text} in:name,description,topics archived:false` : `${shelfQuery(shelf)} stars:>300 archived:false`, !text, results, 1);
+  search(text ? `${text} in:name,description,topics archived:false` : `${shelfQuery(shelf)} stars:>300 archived:false -topic:awesome-list -topic:awesome`, !text, results, 1);
 }
 async function search(q, byStars, box, page) {
   const wait = box.appendChild(h('p', { class: 'status', role: 'status' }, 'Searching GitHub…'));
