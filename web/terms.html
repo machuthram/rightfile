@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src ipc: http://ipc.localhost; base-uri 'none'">
 <title>Terms of use · RightFile</title>
 <meta name="description" content="The terms for using RightFile: it's only a platform for finding apps, and apps are downloaded at your own risk.">
 <meta name="theme-color" content="#0b6bcb">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<script type="module" src="src/native.js"></script>
 </head>
 <body>
 <header class="top">

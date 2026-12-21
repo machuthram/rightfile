@@ -32,5 +32,9 @@ test('detects system and chip', async () => {
     [{ userAgent: UA.piFirefox }, '', { os: 'linux', arch: 'arm', sure: true }],
     [{ userAgent: UA.winChrome, userAgentData: { getHighEntropyValues: () => Promise.reject(new Error('blocked')) } }, '', { os: 'windows', arch: 'x64', sure: true }],
   ];
-  for (const [nav, gpu, want] of cases) assert.deepEqual(await detectDevice(nav, gpu), want, nav.userAgent.slice(13, 60));
+  for (const [nav, gpu, want] of cases) assert.deepEqual(await detectDevice(nav, gpu, null), want, nav.userAgent.slice(13, 60));
+});
+
+test('trusts the native app about its own device', async () => {
+  assert.deepEqual(await detectDevice({ userAgent: UA.androidChrome }, '', { os: 'android', arch: 'x64' }), { os: 'android', arch: 'x64', sure: true });
 });

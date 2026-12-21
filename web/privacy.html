@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src ipc: http://ipc.localhost; base-uri 'none'">
 <title>Privacy policy · RightFile</title>
 <meta name="description" content="RightFile collects nothing. What GitHub sees, what stays on your device, and who is responsible for the apps you download.">
 <meta name="theme-color" content="#0b6bcb">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<script type="module" src="src/native.js"></script>
 </head>
 <body>
 <header class="top">

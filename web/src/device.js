@@ -1,6 +1,7 @@
 // Which system and chip is this device? Browsers differ in what they tell, so this returns a best guess and
 // `sure: false` when it had to guess (the app then shows the guess and lets the person correct it).
-export async function detectDevice(nav = globalThis.navigator, gpu = '') {
+export async function detectDevice(nav = globalThis.navigator, gpu = '', native = globalThis.__RIGHTFILE_DEVICE__) {
+  if (native?.os && native.arch) return { os: native.os, arch: native.arch, sure: true }; // set by RightFile's own app (src-tauri)
   const ua = nav?.userAgent || '';
   const d = { os: null, arch: null, sure: false };
   if (/android/i.test(ua)) d.os = 'android';
