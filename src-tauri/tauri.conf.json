@@ -22,7 +22,7 @@
     "longDescription": "Find open-source apps on GitHub and get the download that fits your device.",
     "homepage": "https://machuthram.github.io/rightfile/",
     "license": "MIT",
-    "copyright": "Copyright (c) 2026 machuthram and contributors",
+    "copyright": "Copyright (c) 2026 the RightFile contributors",
     "macOS": { "signingIdentity": "-" }
   }
 }

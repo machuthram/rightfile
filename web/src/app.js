@@ -19,7 +19,10 @@ const h = (tag, props = {}, ...kids) => {
 };
 const https = u => (/^https:\/\//i.test(u || '') ? u : null);
 const size = b => (b >= 1e9 ? `${(b / 1e9).toFixed(1)}\u00a0GB` : b >= 1e6 ? `${Math.round(b / 1e6)}\u00a0MB` : `${Math.max(1, Math.round(b / 1e3))}\u00a0KB`);
-const ME = /\/u\/71177656\?/; // RightFile's owner asked not to show their GitHub photo anywhere: the app icon stands in
+// RightFile's owner asked not to show their GitHub photo or username anywhere: the app icon stands in for the photo,
+// their projects show no owner line, and RightFile's own page is #/app.
+const ME = /\/u\/71177656\?/, MINE = /^machuthram\//i, SELF = 'machuthram/rightfile';
+const pageOf = full => `#/${full.toLowerCase() === SELF ? 'app' : full}`;
 const avatar = (u, px) => (ME.test(u) ? 'icons/icon.svg' : https(u) && `${u}${u.includes('?') ? '&' : '?'}s=${px * 2}`);
 const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format;
 const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
@@ -119,8 +122,8 @@ function card(it, level = 'h3') { // level: the heading level under the list's o
   return h('article', { class: 'card' },
     h('img', { class: 'avatar', src: avatar(it.avatar, 48), alt: '', width: 48, height: 48, loading: 'lazy' }),
     h('div', { class: 'card-body' },
-      h(level, { class: 'card-title' }, h('a', { href: `#/${it.full}`, translate: 'no' }, name)),
-      h('p', { class: 'owner', translate: 'no' }, owner),
+      h(level, { class: 'card-title' }, h('a', { href: pageOf(it.full), translate: 'no' }, name)),
+      !MINE.test(it.full) && h('p', { class: 'owner', translate: 'no' }, owner),
       it.description && h('p', { class: 'desc' }, it.description),
       app ? plates(app) : h('p', { class: 'unknown' }, `Open it to see if it runs on your ${noun()}.`),
       h('p', { class: 'meta' },
@@ -274,7 +277,7 @@ function notes(lines) { // release notes as plain text: headings, paragraphs and
   return out;
 }
 function badge(full) {
-  const code = `[![Get it on RightFile](${SITE}badge.svg)](${SITE}#/${full})`, said = h('span', { class: 'said', role: 'status' });
+  const code = `[![Get it on RightFile](${SITE}badge.svg)](${SITE}${pageOf(full)})`, said = h('span', { class: 'said', role: 'status' });
   return h('details', { class: 'badge-box' },
     h('summary', {}, 'Is this your project? Add a download badge'),
     h('p', {}, 'Put this in your README. The badge opens this page, which gives each visitor the file for their own device.'),
@@ -305,7 +308,7 @@ async function project(full) {
       h('img', { class: 'avatar', src: avatar(meta.avatar, 72), alt: '', width: 72, height: 72 }),
       h('div', { class: 'app-id' },
         h('h1', { tabindex: '-1', translate: 'no' }, name),
-        h('p', { class: 'owner' }, `by ${owner}`),
+        !MINE.test(meta.full) && h('p', { class: 'owner' }, `by ${owner}`),
         meta.description && h('p', { class: 'desc' }, meta.description),
         h('ul', { class: 'facts' },
           h('li', {}, icon('star'), `${meta.stars.toLocaleString('en')} stars`),
@@ -360,7 +363,9 @@ function route() {
   renders++;
   const m = location.hash.match(/^#\/([\w.-]+)\/([\w.-]+)\/?$/), params = new URLSearchParams(location.hash.split('?')[1] || '');
   searchBox.value = params.get('q') || '';
-  if (m) project(`${m[1]}/${m[2]}`);
+  if (m && `${m[1]}/${m[2]}`.toLowerCase() === SELF) return location.replace('#/app'); // keeps old links working without the username
+  if (location.hash === '#/app') project(SELF);
+  else if (m) project(`${m[1]}/${m[2]}`);
   else if (params.get('q')?.trim()) results(params.get('q').trim());
   else home(params);
   main.querySelector('h1')?.focus({ preventScroll: true });

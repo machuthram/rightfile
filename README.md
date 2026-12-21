@@ -37,7 +37,7 @@ If RightFile got you the right file, please star this repo. Stars are how other 
 
 Add this badge to your project's README. It opens your project on RightFile with the right file for each visitor:
 
-[![Get it on RightFile](https://machuthram.github.io/rightfile/badge.svg)](https://machuthram.github.io/rightfile/#/machuthram/rightfile)
+[![Get it on RightFile](https://machuthram.github.io/rightfile/badge.svg)](https://machuthram.github.io/rightfile/#/app)
 
 ```md
 [![Get it on RightFile](https://machuthram.github.io/rightfile/badge.svg)](https://machuthram.github.io/rightfile/#/OWNER/REPO)
@@ -49,7 +49,7 @@ Replace `OWNER/REPO` with your project. Every app page on RightFile has this sni
 ## Apps
 
 The website is all you need, but RightFile also comes as an app for Windows, Mac, Linux and Android:
-[get the right one for your device](https://machuthram.github.io/rightfile/#/machuthram/rightfile) or choose from the
+[get the right one for your device](https://machuthram.github.io/rightfile/#/app) or choose from the
 [latest release](https://github.com/machuthram/rightfile/releases/latest). On iPhone and iPad, use the website (Share → Add to Home Screen).
 
 The apps show the same pages, and links to other sites open in your browser. They aren't signed with a paid
