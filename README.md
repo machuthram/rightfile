@@ -15,6 +15,16 @@ No account, no server, no tracking.
 - No AI model: simple rules read the release file names. They're all in [`web/src/match.js`](web/src/match.js).
 - It installs like an app on every system ("Install app" or "Add to Home Screen"), and pages you opened before still open offline.
 
+## Apps
+
+The website is all you need, but RightFile also comes as an app for Windows, Mac, Linux and Android:
+[get the right one for your device](https://machuthram.github.io/rightfile/#/machuthram/rightfile) or choose from the
+[latest release](https://github.com/machuthram/rightfile/releases/latest). On iPhone and iPad, use the website (Share → Add to Home Screen).
+
+The apps show the same pages, and links to other sites open in your browser. They aren't signed with a paid
+certificate, so Windows and macOS ask before the first start. The Android app's signing certificate has this SHA-256 fingerprint:
+`A6:D3:D3:F5:A6:63:E3:B4:F9:CB:4C:95:2E:9B:0A:DF:78:A2:44:08:62:B6:BE:E4:AE:05:3E:3B:D0:54:B1:B2`
+
 ## How it decides
 
 1. **Your device.** The browser tells the system. The chip comes from Chrome's client hints where they exist, from the
@@ -76,7 +86,7 @@ The rules are tested against real release lists from 20 projects in [`test/fixtu
 
 ## Development
 
-No build step and no dependencies. The tests need Node.js 20 or newer.
+The website has no build step and no dependencies. The tests need Node.js 20 or newer.
 
 ```sh
 npm test                           # file rules and device detection
@@ -84,6 +94,17 @@ python3 -m http.server -d web      # then open http://localhost:8000
 ```
 
 Every push to `main` runs the tests and publishes the `web` folder to GitHub Pages.
+
+The apps wrap the same `web` folder with [Tauri](https://tauri.app) (see [`src-tauri`](src-tauri)). To run one locally
+you need [Rust](https://www.rust-lang.org/tools/install) and Tauri's [system packages](https://v2.tauri.app/start/prerequisites/):
+
+```sh
+npm install
+npm run tauri dev
+```
+
+To release, set the new `version` in [`src-tauri/tauri.conf.json`](src-tauri/tauri.conf.json) and push a matching tag
+(`v0.2.0`). GitHub then builds every app and publishes them together as one release.
 
 ## Similar projects
 
