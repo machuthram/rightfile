@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { classify, check, storeLinks } from '../web/src/match.js';
+import { classify, check, storeLinks, decode } from '../web/src/match.js';
+import { readdirSync } from 'node:fs';
 
 const D = {
   W64: { os: 'windows', arch: 'x64' }, WARM: { os: 'windows', arch: 'arm64' }, W86: { os: 'windows', arch: 'x86' },
@@ -113,4 +114,22 @@ test('classify: names seen in the wild', () => {
   for (const [name, want] of Object.entries(cases)) assert.equal(c(name), want, name);
   assert.equal(classify('VSCodiumSetup-x64-1.143.exe').installer, true);
   assert.equal(classify('draw.io-arm64-33.0.6-windows-arm64-no-installer.exe').installer, false);
+});
+
+test('decode: the parts always rebuild the exact file name', () => {
+  for (const f of readdirSync(new URL('fixtures/', import.meta.url)))
+    for (const r of load(f.replace(/\.json$/, ''))) for (const { name } of r.assets) assert.equal(decode(name).map(s => s.text).join(''), name);
+});
+
+test('decode: labels say what the rules read', () => {
+  const d = n => decode(n).filter(s => s.label).map(s => `${s.text}=${s.label}`).join(' ');
+  assert.equal(d('ripgrep-16.0.0-aarch64-apple-darwin.tar.gz'), 'ripgrep=name 16.0.0=version aarch64=Apple chip apple-darwin=Mac .tar.gz=compressed');
+  assert.equal(d('termux-app_v0.118.3+github-debug_arm64-v8a.apk'), 'termux-app=name v0.118.3=version arm64-v8a=ARM 64-bit .apk=Android app');
+  assert.equal(d('VSCodiumSetup-x64-1.143.17232.exe'), 'VSCodium=name Setup=installer x64=Intel/AMD 64-bit 1.143.17232=version .exe=program');
+  assert.equal(d('nvim-win64.msi'), 'nvim=name win64=Windows 64-bit .msi=installer');
+  assert.equal(d('draw.io-33.0.6-windows-installer.exe'), 'draw.io=name 33.0.6=version windows=Windows installer=installer .exe=program');
+  assert.equal(d('RightFile_0.1.0_universal.dmg'), 'RightFile=name 0.1.0=version universal=any chip .dmg=disk image');
+  assert.equal(d('jq-linux-amd64'), 'jq=name linux=Linux amd64=Intel/AMD 64-bit');
+  const mac = decode('app-macos-arm64.dmg'); // segments carry what they say, so the app can tick the ones that match the device
+  assert.deepEqual([mac[2].os, mac[4].arch, mac[5].os], ['macos', 'arm64', 'macos']);
 });

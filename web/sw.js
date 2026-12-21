@@ -1,7 +1,8 @@
 // Keeps RightFile's own files so it opens offline: always the network first, the saved copy only when offline.
 // GitHub's answers aren't touched here (the app keeps those itself).
-const CACHE = 'rightfile-v1';
-const SHELL = ['./', 'style.css', 'manifest.webmanifest', 'src/app.js', 'src/match.js', 'src/device.js', 'src/github.js', 'src/native.js', 'icons/icon.svg'];
+const CACHE = 'rightfile-v2';
+const SHELL = ['./', 'style.css', 'manifest.webmanifest', 'src/app.js', 'src/match.js', 'src/device.js', 'src/github.js', 'src/catalog.js', 'src/icons.js',
+  'src/native.js', 'icons/icon.svg', 'fonts/atkinson-hyperlegible-next.woff2', 'fonts/atkinson-hyperlegible-mono.woff2']; // catalog.json is kept when first fetched
 
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys()

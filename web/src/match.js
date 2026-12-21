@@ -13,7 +13,7 @@ export const CHIPS = { // what a person can pick in the device menu
 };
 const CHIP = { x64: 'Intel/AMD 64-bit', arm64: 'ARM 64-bit', arm: 'ARM 32-bit', x86: '32-bit Intel/AMD' };
 export const chipName = (os, arch) => os === 'macos' ? (arch === 'arm64' ? 'Apple chip' : 'Intel chip') : CHIP[arch] || arch;
-export const deviceName = d => d.os === 'ios' ? OS_NAMES.ios : `${OS_NAMES[d.os]} · ${chipName(d.os, d.arch)}`;
+export const deviceName = d => d.os === 'ios' ? OS_NAMES.ios : `${OS_NAMES[d.os]}, ${chipName(d.os, d.arch)}`;
 
 const set = s => new Set(s.split(' '));
 const OS_WORDS = [ // first match wins: "aarch64-linux-android" is Android, "x86_64-pc-windows-gnu" is Windows
@@ -132,6 +132,44 @@ export function pickRelease(releases, dev) {
   for (const pool of [live.filter(r => !r.prerelease), live.filter(r => r.prerelease)])
     for (const r of pool) { const p = pickFrom(r.assets, dev); if (p.best) return { release: r, ...p }; }
   return null;
+}
+
+// A file name split into the parts the rules read, each with a short label: shown under a download so people see why it fits.
+// → [{ text, role, label?, os?, arch?, kind? }]; role: name | version | os | arch | setup | portable | kind | word | sep
+const SHORT_OS = { windows: 'Windows', macos: 'Mac', linux: 'Linux', android: 'Android', ios: 'iPhone', other: 'other system' };
+const SHORT_KIND = { exe: 'program', msi: 'installer', msix: 'app package', dmg: 'disk image', pkg: 'installer', appimage: 'Linux app',
+  deb: 'Debian package', rpm: 'RPM package', flatpak: 'Flatpak', snap: 'Snap', pacman: 'Arch package', apk: 'Android app', ipa: 'iPhone app',
+  archive: 'compressed', packed: 'compressed', other: 'file type' };
+const CHIP_ALIAS = { x8664: 'x64', arm64v8a: 'arm64', armeabiv7a: 'arm', armv7: 'arm', '64bit': 'x64', '32bit': 'x86' };
+const chipLabel = (os, arch) => arch === 'any' ? 'any chip' : arch === 'other' ? 'other chip' : chipName(os, arch);
+const PIECE = /x86[-_]64|arm[-_]64|arm64[-_]v8a?|armeabi[-_]v7a|arm[-_]v7|(?:64|32)[-_]bit|(?<![a-z0-9])v?\d+(?:[._-]\d+[a-z]?)+(?![a-z0-9])|[a-z0-9]+|[^a-z0-9]+/gi;
+function part(text, fileOs) {
+  const t = text.toLowerCase().replace(/[-_]/g, '');
+  if (!/[a-z0-9]/i.test(text)) return { text, role: 'sep' };
+  if (/^v?\d+(?:[._-]\d+[a-z]?)+$/i.test(text)) return { text, role: 'version', label: 'version' };
+  const os = lookup(OS_WORDS, [t]), arch = CHIP_ALIAS[t] || lookup(ARCH_WORDS, [t]);
+  if (os && arch) return { text, role: 'os', os, arch, label: `${SHORT_OS[os]} ${{ x64: '64-bit', x86: '32-bit' }[arch] || chipLabel(os, arch)}` }; // win64
+  if (os) return { text, role: 'os', os, label: SHORT_OS[os] };
+  if (arch) return { text, role: 'arch', arch, label: chipLabel(fileOs, arch) };
+  if (/^(setup|installer|install)$/.test(t)) return { text, role: 'setup', label: 'installer' };
+  if (/^(portable|noinstall)$/.test(t)) return { text, role: 'portable', label: 'no install' };
+  return { text, role: 'word' };
+}
+export function decode(name) {
+  const lower = name.toLowerCase(), k = KINDS.find(([re]) => re.test(lower));
+  const at = k ? lower.search(k[0]) : /\.[a-z][a-z0-9]{1,8}$/i.exec(name)?.index ?? name.length;
+  const fileOs = classify(name).os, known = w => lookup(OS_WORDS, [w]) || lookup(ARCH_WORDS, [w]);
+  let out = (name.slice(0, at).match(PIECE) || []) // "VSCodiumSetup" → VSCodium + Setup, but "macOS" stays whole
+    .flatMap(p => /^[a-z0-9]+$/i.test(p) && !known(p.toLowerCase()) ? p.split(/(?<=[a-z])(?=[A-Z])/) : [p]).map(p => part(p, fileOs));
+  let lead = out.findIndex(s => s.role !== 'word' && s.role !== 'sep'); // the leading words are the app's name: draw.io, termux-app
+  if (lead < 0) lead = out.length;
+  while (lead > 0 && out[lead - 1].role === 'sep') lead--;
+  if (lead) out = [{ text: out.slice(0, lead).map(s => s.text).join(''), role: 'name', label: 'name' }, ...out.slice(lead)];
+  for (let i = out.length - 1; i >= 2; i--) // halves that say the same are one part: "apple-darwin" is Mac
+    if (out[i - 1].role === 'sep' && out[i].label && out[i].label === out[i - 2].label)
+      out.splice(i - 2, 3, { ...out[i - 2], text: out[i - 2].text + out[i - 1].text + out[i].text });
+  if (at < name.length) out.push({ text: name.slice(at), role: 'kind', kind: k?.[1] || 'other', os: k?.[2] || null, label: SHORT_KIND[k?.[1] || 'other'] });
+  return out;
 }
 
 const STORES = [

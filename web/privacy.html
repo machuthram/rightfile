@@ -6,14 +6,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src ipc: http://ipc.localhost; base-uri 'none'">
 <title>Privacy policy · RightFile</title>
 <meta name="description" content="RightFile collects nothing. What GitHub sees, what stays on your device, and who is responsible for the apps you download.">
-<meta name="theme-color" content="#0b6bcb">
+<meta name="theme-color" content="#2532c8">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="src/native.js"></script>
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="./"><img src="icons/icon.svg" alt="" width="28" height="28">RightFile</a>
+<header class="band">
+  <div class="band-in"><a class="brand" href="./"><img src="icons/icon.svg" alt="" width="32" height="32">RightFile</a></div>
 </header>
 <main class="doc">
   <h1>Privacy policy</h1>
@@ -29,25 +29,31 @@
 
   <h2>What GitHub sees</h2>
   <ul>
-    <li><strong>Your browser talks to GitHub directly.</strong> Searches and release lists come from api.github.com,
-      pictures from avatars.githubusercontent.com and downloads from github.com. GitHub sees these requests and your
-      IP address, as with any visit to GitHub.</li>
+    <li><strong>Your browser talks to GitHub directly.</strong> Searches, release lists and README pages come from
+      api.github.com, pictures from GitHub's image servers (githubusercontent.com, which also passes on pictures that
+      READMEs show from other sites, so those sites don't see you) and downloads from github.com. GitHub sees these
+      requests and your IP address, as with any visit to GitHub.</li>
+    <li><strong>The app list.</strong> The shelves on the home page come from a file that GitHub's servers build once a
+      day and publish with this site. Building it involves no visitor data.</li>
     <li><strong>Hosting.</strong> This site runs on GitHub Pages, and GitHub logs visitors' IP addresses for security purposes.</li>
   </ul>
   <p>GitHub's handling of this data is covered by the
     <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub General Privacy Statement</a>.</p>
 
   <h2>Saved only on your device</h2>
-  <p>Your device choice (if you change it), GitHub's recent answers and RightFile's own files, so pages open quickly and
-    offline. None of it is sent anywhere. To remove it, clear this site's data in your browser settings.</p>
+  <p>Your device choice (if you change it), whether the “only apps with a file for your device” filter is on, GitHub's recent answers
+    and RightFile's own files, so pages open quickly and offline. None of it is sent anywhere. To remove it, clear this site's data in your browser settings.</p>
 
   <h2>Changes and questions</h2>
   <p>Changes to this page show in the project's history on GitHub. For questions,
     <a href="https://github.com/machuthram/rightfile/issues" target="_blank" rel="noopener">open an issue</a>.</p>
-  <p><a class="back" href="./">← Back to RightFile</a></p>
+  <p><a class="back" href="./">Back to RightFile</a></p>
 </main>
-<footer>
-  <p>Not affiliated with GitHub · <a href="terms.html">Terms of use</a> · <a href="https://github.com/machuthram/rightfile" target="_blank" rel="noopener">Source code</a></p>
+<footer class="foot">
+  <div class="foot-in">
+    <nav aria-label="About RightFile"><a href="terms.html">Terms of use</a> <a href="https://github.com/machuthram/rightfile" target="_blank" rel="noopener">Source code</a></nav>
+    <p class="small">Not affiliated with GitHub. Collects nothing.</p>
+  </div>
 </footer>
 </body>
 </html>

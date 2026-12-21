@@ -6,14 +6,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src ipc: http://ipc.localhost; base-uri 'none'">
 <title>Terms of use · RightFile</title>
 <meta name="description" content="The terms for using RightFile: it's only a platform for finding apps, and apps are downloaded at your own risk.">
-<meta name="theme-color" content="#0b6bcb">
+<meta name="theme-color" content="#2532c8">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="src/native.js"></script>
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="./"><img src="icons/icon.svg" alt="" width="28" height="28">RightFile</a>
+<header class="band">
+  <div class="band-in"><a class="brand" href="./"><img src="icons/icon.svg" alt="" width="32" height="32">RightFile</a></div>
 </header>
 <main class="doc">
   <h1>Terms of use</h1>
@@ -66,10 +66,13 @@
   <h2>9. Questions</h2>
   <p><a href="https://github.com/machuthram/rightfile/issues" target="_blank" rel="noopener">Open an issue on GitHub</a>.
     How RightFile handles data is described in the <a href="privacy.html">Privacy policy</a>.</p>
-  <p><a class="back" href="./">← Back to RightFile</a></p>
+  <p><a class="back" href="./">Back to RightFile</a></p>
 </main>
-<footer>
-  <p>Not affiliated with GitHub · <a href="privacy.html">Privacy policy</a> · <a href="https://github.com/machuthram/rightfile" target="_blank" rel="noopener">Source code</a></p>
+<footer class="foot">
+  <div class="foot-in">
+    <nav aria-label="About RightFile"><a href="privacy.html">Privacy policy</a> <a href="https://github.com/machuthram/rightfile" target="_blank" rel="noopener">Source code</a></nav>
+    <p class="small">Not affiliated with GitHub. Collects nothing.</p>
+  </div>
 </footer>
 </body>
 </html>

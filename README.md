@@ -1,19 +1,50 @@
 # RightFile
 
-Find open-source apps on GitHub and get the download that fits your device: Windows, Mac, Linux, Android or iPhone.
+Every open-source app on GitHub, with the right file for your device: Windows, Mac, Linux, Android or iPhone.
 No account, no server, no tracking.
+
+**Open it: https://machuthram.github.io/rightfile/**
+
+[![RightFile's home page: a search box, today's featured app with its download's file name taken apart, and shelves of apps](docs/home.webp)](https://machuthram.github.io/rightfile/)
+
+GitHub releases are full of files like `Notes-3.2.0-macos-arm64.dmg`, `notes_3.2.0_aarch64.AppImage` and
+`Notes-3.2.0-windows-x64-setup.exe`. RightFile reads those names, picks the one made for your system and chip, and shows
+you why: it takes the file name apart and marks the parts that match your device.
+
+<p>
+  <img src="docs/app.webp" alt="An app page on Windows: the verdict, the download button and the file name taken apart" width="73%">
+  <img src="docs/phone.webp" alt="An app page on an Android phone" width="22%">
+</p>
+
+If RightFile got you the right file, please star this repo. Stars are how other people find it.
 
 > RightFile is only a platform for finding apps: it doesn't make, host or check them. See the [disclaimer](#disclaimer).
 
-**Open it:** https://machuthram.github.io/rightfile/
-
 ## What it does
 
-- Search GitHub, or browse shelves: popular apps for your system, notes, music, video, passwords, file sharing, privacy.
-- Open a project and RightFile tells you in plain words whether it works on your device. It gives you the one file to
-  download (installer, `.dmg`, AppImage, APK …) with a one-line tip for installing it, plus every other file if you want to choose yourself.
-- No AI model: simple rules read the release file names. They're all in [`web/src/match.js`](web/src/match.js).
-- It installs like an app on every system ("Install app" or "Add to Home Screen"), and pages you opened before still open offline.
+- **Shelves of apps you can install.** About 200 well-known open-source apps that publish downloads, on shelves such as
+  notes, music, video, passwords, file sharing, privacy and emulators. Each card shows which systems an app runs on, and
+  one switch hides the apps that have no file for your device. The shelves are rebuilt every day.
+- **Search all of GitHub.** Apps from the shelves come first, then every other matching project.
+- **One clear answer per app.** Open a project and RightFile tells you in plain words whether it works on your device.
+  It gives you the one file to download (installer, `.dmg`, AppImage, APK …) with a one-line tip for installing it,
+  pictures from the project's README, what's new in the release, and every other file if you want to choose yourself.
+- **No AI model.** Simple rules read the release file names. They're all in [`web/src/match.js`](web/src/match.js).
+- **Installs like an app** on every system ("Install app" or "Add to Home Screen"), and pages you opened before still
+  open offline.
+
+## Get it on RightFile
+
+Add this badge to your project's README. It opens your project on RightFile with the right file for each visitor:
+
+[![Get it on RightFile](https://machuthram.github.io/rightfile/badge.svg)](https://machuthram.github.io/rightfile/#/machuthram/rightfile)
+
+```md
+[![Get it on RightFile](https://machuthram.github.io/rightfile/badge.svg)](https://machuthram.github.io/rightfile/#/OWNER/REPO)
+```
+
+Replace `OWNER/REPO` with your project. Every app page on RightFile has this snippet ready to copy, under
+"Is this your project?".
 
 ## Apps
 
@@ -39,6 +70,14 @@ certificate, so Windows and macOS ask before the first start. The Android app's 
 4. **The release.** The newest finished release that has a file for you. A pre-release only when nothing else fits.
    App Store, TestFlight, Google Play and F-Droid links in the project's homepage or release notes count too.
 
+## The shelves
+
+A GitHub Actions job, [`scripts/catalog.mjs`](scripts/catalog.mjs), builds them once a day. For each shelf it takes the
+most-starred matching projects that have an open-source license, reads their latest releases with the same rules as the
+site, and keeps the ones with a file to install. The home page features one well-known app a day (at least a year old,
+3,000+ stars, updated in the last six months). The result is a small `catalog.json` published with the site. If it's
+missing, RightFile searches GitHub live instead, so the site works either way.
+
 ## Disclaimer
 
 RightFile is only a platform for finding apps. It doesn't make, host, review or vouch for any of them: every app comes
@@ -56,8 +95,9 @@ Full text: [Terms of use](https://machuthram.github.io/rightfile/terms.html).
 ## Privacy
 
 RightFile collects nothing: no account, no cookies, no analytics, no tracking. Your browser talks to GitHub directly and
-the site is hosted on GitHub Pages, so GitHub sees those requests and your IP address, as with any visit to GitHub. Your
-device choice and GitHub's recent answers are saved only in your browser (answers are reused for 10 minutes).
+the site is hosted on GitHub Pages, so GitHub sees those requests and your IP address, as with any visit to GitHub. App
+pages show pictures from each project's README, which load from GitHub's image servers. Your device choice, the shelf
+filter and GitHub's recent answers are saved only in your browser (answers are reused for 10 minutes).
 
 Full text: [Privacy policy](https://machuthram.github.io/rightfile/privacy.html).
 
@@ -70,11 +110,6 @@ Full text: [Privacy policy](https://machuthram.github.io/rightfile/privacy.html)
   or macOS Gatekeeper may warn; RightFile shows the usual way past that. Only install projects you trust.
 - A website can download a file but can't install it: you open the file yourself.
 - The rules read file names. A project with unusual names can get a wrong pick or none. Please open an issue.
-
-## Link to your project
-
-`https://machuthram.github.io/rightfile/#/OWNER/REPO` opens your project with the right file for each visitor, so it
-works as a single download link in a README.
 
 ## Contributing
 
@@ -91,9 +126,12 @@ The website has no build step and no dependencies. The tests need Node.js 20 or 
 ```sh
 npm test                           # file rules and device detection
 python3 -m http.server -d web      # then open http://localhost:8000
+GITHUB_TOKEN=… node scripts/catalog.mjs web/catalog.json   # optional: build the shelves (about 400 GitHub requests)
 ```
 
-Every push to `main` runs the tests and publishes the `web` folder to GitHub Pages.
+Every push to `main` runs the tests and publishes the `web` folder to GitHub Pages, with a fresh `catalog.json`. The same
+job runs every morning to rebuild the shelves. GitHub pauses scheduled jobs in a repository with no commits for 60 days;
+the shelves then stay as they were until the next push.
 
 The apps wrap the same `web` folder with [Tauri](https://tauri.app) (see [`src-tauri`](src-tauri)). To run one locally
 you need [Rust](https://www.rust-lang.org/tools/install) and Tauri's [system packages](https://v2.tauri.app/start/prerequisites/):

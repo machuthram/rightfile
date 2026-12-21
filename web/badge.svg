@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="156" height="44" viewBox="0 0 156 44" role="img" aria-label="Get it on RightFile">
+  <title>Get it on RightFile</title>
+  <rect width="156" height="44" rx="9" fill="#2532c8"/>
+  <g transform="translate(3.5 1.7) scale(.08)" fill="none" stroke-width="44" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke="#fff" d="M256 116v186M180 228l76 76 76-76"/>
+    <path stroke="#ffe14d" d="M136 330v34a28 28 0 0 0 28 28h184a28 28 0 0 0 28-28v-34"/>
+  </g>
+  <g fill="#fff" font-family="Verdana, 'DejaVu Sans', 'Segoe UI', Arial, sans-serif">
+    <text x="44" y="17" font-size="10" textLength="46" lengthAdjust="spacingAndGlyphs">Get it on</text>
+    <text x="44" y="34" font-size="17" font-weight="700" textLength="98" lengthAdjust="spacingAndGlyphs">RightFile</text>
+  </g>
+</svg>
