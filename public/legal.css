@@ -1,0 +1,22 @@
+/* Terms and Privacy: plain documents on RightFile's dark canvas (the app itself is styled by src/index.css). */
+:root { color-scheme: dark; --canvas: #08090a; --surface: #0f1011; --hairline: #23252a; --ink: #f7f8f8; --muted: #d0d6e0; --subtle: #8a8f98; --lavender: #9ba3f2; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--canvas); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: var(--lavender); }
+:focus-visible { outline: 2px solid #5e6ad2; outline-offset: 2px; }
+.band { border-bottom: 1px solid var(--hairline); }
+.band-in, .doc, .foot-in { max-width: 44rem; margin: 0 auto; padding: 0 1.25rem; }
+.band-in { height: 3.5rem; display: flex; align-items: center; }
+.brand { display: inline-flex; align-items: center; gap: .5rem; color: var(--ink); font-weight: 600; text-decoration: none; }
+.brand img { width: 22px; height: 22px; }
+.doc { padding-block: 2.5rem 4rem; }
+.doc h1 { font-size: clamp(2rem, 6vw, 2.6rem); line-height: 1.1; letter-spacing: -.03em; margin: 1rem 0 .5rem; }
+.doc h2 { font-size: 1.15rem; letter-spacing: -.01em; margin: 2.25rem 0 .5rem; }
+.doc p, .doc li { color: var(--muted); }
+.doc ul { padding-left: 1.25rem; }
+.back { color: var(--subtle); text-decoration: none; font-size: .9rem; }
+.back:hover { color: var(--ink); }
+.version { color: var(--subtle); font-size: .9rem; }
+.foot { border-top: 1px solid var(--hairline); color: var(--subtle); font-size: .9rem; }
+.foot-in { padding-block: 2rem; }
+.small { font-size: .8rem; }

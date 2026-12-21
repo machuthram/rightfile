@@ -1,0 +1,243 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+@custom-variant dark (&:is(.dark *));
+
+/* RightFile on a Linear-style dark canvas (inspired by awesome-design-md/linear.app, no brand assets):
+   a ladder of near-black surfaces with hairlines, one lavender accent for actions and focus,
+   and green only for "matches your device". Dark only. */
+:root {
+  color-scheme: dark;
+  --canvas: #08090a;
+  --surface-1: #0f1011;
+  --surface-2: #141516;
+  --surface-3: #1b1c1e;
+  --hairline: #23252a;
+  --hairline-strong: #34343a;
+  --ink: #f7f8f8;
+  --ink-muted: #d0d6e0;
+  --ink-subtle: #8a8f98;
+  --lavender: #5e6ad2;
+  --lavender-hover: #4f5bc4; /* darker, not lighter: white text keeps 5.8:1 */
+  --lavender-text: #9ba3f2;
+  --match: #4cc26b;
+
+  --background: var(--canvas);
+  --foreground: var(--ink);
+  --card: var(--surface-1);
+  --card-foreground: var(--ink);
+  --popover: var(--surface-2);
+  --popover-foreground: var(--ink);
+  --primary: var(--lavender);
+  --primary-foreground: #ffffff;
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--ink);
+  --muted: var(--surface-2);
+  --muted-foreground: var(--ink-subtle);
+  --accent: var(--surface-3);
+  --accent-foreground: var(--ink);
+  --destructive: #eb5757;
+  --border: var(--hairline);
+  --input: var(--hairline-strong);
+  --ring: var(--lavender);
+  --radius: 0.5rem;
+  /* the component libraries' own colour names, pointed at RightFile's */
+  --aui-ink: var(--ink);
+  --aui-muted: var(--ink-subtle);
+  --aui-surface: var(--surface-2);
+  --aui-border: var(--hairline);
+}
+
+@theme inline {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-canvas: var(--canvas);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-lavender: var(--lavender);
+  --color-lavender-hover: var(--lavender-hover);
+  --color-lavender-text: var(--lavender-text);
+  --color-match: var(--match);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 8px);
+}
+
+html.dark { --bencho-font-ui: var(--font-sans); } /* Bencho's Seek in RightFile's type */
+
+@layer components {
+  .btn-primary, .btn-secondary, .btn-ghost {
+    @apply inline-flex h-9 items-center gap-2 rounded-lg px-3.5 text-sm font-medium whitespace-nowrap transition-colors select-none disabled:opacity-50;
+  }
+  .btn-primary { @apply bg-lavender text-white hover:bg-lavender-hover; }
+  .btn-secondary { @apply border border-hairline-strong bg-surface-1 text-ink hover:bg-surface-2; }
+  .btn-ghost { @apply text-ink-muted hover:bg-surface-2 hover:text-ink; }
+  .field { @apply flex flex-col gap-1.5 text-sm font-medium text-ink-muted; }
+  .field select {
+    @apply h-11 rounded-lg border border-hairline-strong bg-surface-1 px-3 text-[15px] font-normal text-ink;
+  }
+  .check { @apply inline-flex cursor-pointer items-center gap-2.5 text-sm text-ink-muted; }
+  .check input { @apply size-4 cursor-pointer accent-lavender; }
+  .skip { @apply fixed left-3 top-3 z-50 -translate-y-20 rounded-lg bg-lavender px-3 py-2 text-sm font-medium text-white focus:translate-y-0; }
+}
+
+/* Device dialog: transitions.dev "Modal open / close" (free licence, transitions.dev), on the dialog's panel */
+:root {
+  --modal-open-dur: 250ms;
+  --modal-close-dur: 150ms;
+  --modal-scale: 0.96;
+  --modal-scale-close: 0.96;
+  --modal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.t-modal {
+  transform-origin: center;
+  transform: scale(var(--modal-scale));
+  opacity: 0;
+  pointer-events: none;
+  transition: transform var(--modal-open-dur) var(--modal-ease), opacity var(--modal-open-dur) var(--modal-ease);
+  will-change: transform, opacity;
+}
+.t-modal.is-open { transform: scale(1); opacity: 1; pointer-events: auto; }
+.t-modal.is-closing {
+  transform: scale(var(--modal-scale-close));
+  opacity: 0;
+  pointer-events: none;
+  transition: transform var(--modal-close-dur) var(--modal-ease), opacity var(--modal-close-dur) var(--modal-ease);
+}
+@media (prefers-reduced-motion: reduce) { .t-modal { transition: none !important; } }
+.device-dialog::backdrop { backdrop-filter: blur(2px); }
+
+/* The one orchestrated moment: a file name's parts settle in, one after another, and the matching ones light up. */
+@media (prefers-reduced-motion: no-preference) {
+  .decoder-part { animation: part-in 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(var(--i) * 70ms + 120ms); }
+}
+@keyframes part-in { from { opacity: 0; translate: 0 4px; } }
+
+/* beUI tabs as the shelves bar: no scrollbar of its own (the nav scrolls) */
+.shelf-tabs { scrollbar-width: none; }
+.shelf-tabs::-webkit-scrollbar { display: none; }
+
+@layer base {
+  * { @apply border-border; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-background text-foreground font-sans antialiased; font-feature-settings: "cv11", "ss01"; letter-spacing: -0.005em; }
+  :focus-visible { outline: 2px solid color-mix(in oklab, var(--lavender) 80%, transparent); outline-offset: 2px; }
+  ::selection { background: color-mix(in oklab, var(--lavender) 45%, transparent); }
+}
+
+
+/* BoardUI skeleton sheen (from boardui.com globals.css, MIT): only this block, not BoardUI's global theme. */
+.bui-skeleton {
+  --bui-skeleton-sheen: rgb(255 255 255 / 0.75);
+  overflow: hidden;
+  isolation: isolate;
+  container-type: inline-size;
+}
+
+.dark .bui-skeleton {
+  --bui-skeleton-sheen: rgb(255 255 255 / 0.075);
+}
+
+.bui-skeleton::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 600px;
+  background: linear-gradient(
+    90deg in oklab,
+    transparent 0%,
+    color-mix(in oklab, var(--bui-skeleton-sheen) 3%, transparent) 10%,
+    color-mix(in oklab, var(--bui-skeleton-sheen) 12%, transparent) 20%,
+    color-mix(in oklab, var(--bui-skeleton-sheen) 30%, transparent) 29%,
+    color-mix(in oklab, var(--bui-skeleton-sheen) 55%, transparent) 37%,
+    color-mix(in oklab, var(--bui-skeleton-sheen) 80%, transparent) 44%,
+    var(--bui-skeleton-sheen) 50%,
+    color-mix(in oklab, var(--bui-skeleton-sheen) 80%, transparent) 56%,
+    color-mix(in oklab, var(--bui-skeleton-sheen) 55%, transparent) 63%,
+    color-mix(in oklab, var(--bui-skeleton-sheen) 30%, transparent) 71%,
+    color-mix(in oklab, var(--bui-skeleton-sheen) 12%, transparent) 80%,
+    color-mix(in oklab, var(--bui-skeleton-sheen) 3%, transparent) 90%,
+    transparent 100%
+  );
+  translate: -600px 0;
+  animation: bui-skeleton-sheen 1.9s linear infinite;
+  will-change: translate;
+}
+
+.bui-skeleton:dir(rtl)::after {
+  animation-name: bui-skeleton-sheen-rtl;
+}
+
+@keyframes bui-skeleton-sheen {
+  from {
+    translate: -600px 0;
+  }
+
+  to {
+    translate: max(100cqw, 640px) 0;
+  }
+}
+
+@keyframes bui-skeleton-sheen-rtl {
+  from {
+    translate: 600px 0;
+  }
+
+  to {
+    translate: calc(-1 * max(100cqw, 640px)) 0;
+  }
+}
+
+@keyframes bui-skeleton-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* No sweep under reduced motion; the block breathes instead. */
+@media (prefers-reduced-motion: reduce) {
+  .bui-skeleton::after {
+    display: none;
+  }
+
+  .bui-skeleton {
+    animation: bui-skeleton-pulse 2s ease-in-out infinite;
+  }
+}
+
+
+/* Bencho's Seek in the header: a 48px slot; the frame hangs off its right edge and grows left over the empty bar.
+   Only the object itself takes clicks, so the frame's empty corners never cover the buttons beside it. */
+.seek-slot { position: relative; width: 48px; height: 48px; flex: none; }
+.seek-slot .sek { position: absolute; right: -13px; top: 50%; translate: 0 -50%; place-items: center end; padding-right: 13px; pointer-events: none; }
+.seek-slot .sek-skin { pointer-events: auto; background-color: var(--surface-1); }
+@media (max-width: 640px) {
+  header:has(.sek[data-open="true"]) .brand-name { opacity: 0; }
+}

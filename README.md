@@ -29,7 +29,7 @@ If RightFile got you the right file, please star this repo. Stars are how other 
 - **One clear answer per app.** Open a project and RightFile tells you in plain words whether it works on your device.
   It gives you the one file to download (installer, `.dmg`, AppImage, APK …) with a one-line tip for installing it,
   pictures from the project's README, what's new in the release, and every other file if you want to choose yourself.
-- **No AI model.** Simple rules read the release file names. They're all in [`web/src/match.js`](web/src/match.js).
+- **No AI model.** Simple rules read the release file names. They're all in [`src/lib/match.js`](src/lib/match.js).
 - **Installs like an app** on every system ("Install app" or "Add to Home Screen"), and pages you opened before still
   open offline.
 
@@ -117,19 +117,26 @@ The rules are tested against real release lists from 20 projects in [`test/fixtu
 
 1. Save the project's releases as `test/fixtures/OWNER_REPO.json` (same format as the other files).
 2. Add the file you expect for each device to `EXPECT` in [`test/match.test.js`](test/match.test.js).
-3. Change [`web/src/match.js`](web/src/match.js) until `npm test` passes.
+3. Change [`src/lib/match.js`](src/lib/match.js) until `npm test` passes.
 
 ## Development
 
-The website has no build step and no dependencies. The tests need Node.js 20 or newer.
+The website is React 19 with Vite and Tailwind CSS 4. The rules it runs on (`src/lib`) are plain JavaScript with tests. Needs Node.js 22 or newer.
 
 ```sh
+npm install
 npm test                           # file rules and device detection
-python3 -m http.server -d web      # then open http://localhost:8000
-GITHUB_TOKEN=… node scripts/catalog.mjs web/catalog.json   # optional: build the shelves (about 400 GitHub requests)
+npm run dev                        # then open http://localhost:5173
+npm run typecheck && npm run build # the site, built into dist/
+GITHUB_TOKEN=… node scripts/catalog.mjs public/catalog.json   # optional: build the shelves (about 400 GitHub requests)
 ```
 
-Every push to `main` runs the tests and publishes the `web` folder to GitHub Pages, with a fresh `catalog.json`. The same
+Some components come from other open-source libraries through the shadcn registry (see `components.json` and
+[THIRD_PARTY.md](THIRD_PARTY.md)): beUI's tabs, Bencho's search, affectUI's empty state, BoardUI's skeletons, Arc's copy
+button, Evil Charts' area chart, the Libraries.dev thinking orb and a transitions.dev modal motion. Fonts are Geist,
+served with the site.
+
+Every push to `main` runs the tests and publishes the built site to GitHub Pages, with a fresh `catalog.json`. The same
 job runs every morning to rebuild the shelves. GitHub pauses scheduled jobs in a repository with no commits for 60 days;
 the shelves then stay as they were until the next push.
 

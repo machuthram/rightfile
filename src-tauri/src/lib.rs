@@ -15,7 +15,7 @@ fn device_plugin<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        .plugin(tauri_plugin_opener::init()) // links to other sites open in the system browser (web/src/native.js)
+        .plugin(tauri_plugin_opener::init()) // links to other sites open in the system browser (public/native.js)
         .plugin(device_plugin())
         .run(tauri::generate_context!())
         .expect("error while running RightFile");

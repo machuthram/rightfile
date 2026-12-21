@@ -19,6 +19,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      - run: npm ci
+      - run: npm run typecheck
       - run: node --test
   publish:
     if: github.event_name != 'pull_request'
@@ -39,10 +41,12 @@ jobs:
         continue-on-error: true # without it the site still works: the shelves are searched live
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: node scripts/catalog.mjs web/catalog.json
+        run: node scripts/catalog.mjs public/catalog.json
+      - run: npm ci
+      - run: npm run build
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: web
+          path: dist
       - id: deployment
         uses: actions/deploy-pages@v5

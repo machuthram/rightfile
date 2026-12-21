@@ -1,4 +1,8 @@
 node_modules/
 src-tauri/target/
 src-tauri/gen/
-web/catalog.json
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
+auth.json
+dist/
+public/catalog.json

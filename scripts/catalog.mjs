@@ -1,10 +1,10 @@
 // Builds the site's catalog.json: the apps on every shelf and which devices each one has a file for, using the same
 // rules as the app. Runs on GitHub's machines with the workflow's own token (about 400 requests).
-// usage: GITHUB_TOKEN=… node scripts/catalog.mjs web/catalog.json
+// usage: GITHUB_TOKEN=… node scripts/catalog.mjs public/catalog.json
 import { writeFileSync } from 'node:fs';
-import { SHELVES, shelfQuery, DEVICES, fitsOf } from '../web/src/catalog.js';
-import { trimRepo, trimReleases, shotsFrom } from '../web/src/github.js';
-import { pickRelease } from '../web/src/match.js';
+import { SHELVES, shelfQuery, DEVICES, fitsOf } from '../src/lib/catalog.js';
+import { trimRepo, trimReleases, shotsFrom } from '../src/lib/github.js';
+import { pickRelease } from '../src/lib/match.js';
 
 const [out] = process.argv.slice(2);
 if (!out) throw new Error('usage: node scripts/catalog.mjs <output file>');

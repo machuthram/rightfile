@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { classify, check, storeLinks, decode } from '../web/src/match.js';
+import { classify, check, storeLinks, decode } from '../src/lib/match.js';
 import { readdirSync } from 'node:fs';
 
 const D = {

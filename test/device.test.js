@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { detectDevice } from '../web/src/device.js';
+import { detectDevice } from '../src/lib/device.js';
 
 const hints = (architecture, bitness = '64') => ({ getHighEntropyValues: async () => ({ architecture, bitness }) });
 const UA = {
